@@ -2,10 +2,12 @@
 
 Bitácora personal de **Aaron Ali Carballo Paredes** con la línea de tiempo, los aprendizajes, un glosario y las evidencias del **2.º Congreso Internacional NEXT UTXJ 2026**.
 
-## Archivo principal
+## Archivos
 
 - `linea_tiempo.html`: línea de tiempo interactiva con buscador, filtros por día y tipo, edición de reflexiones, importar/exportar JSON e impresión a PDF.
+- `styles.css`: todos los estilos de la línea de tiempo (HTML y CSS separados).
 - `index.html`: redirección para abrir la línea de tiempo desde GitHub Pages.
+- `index.css`: estilos de la página de redirección.
 - `Evidencias/`: 44 fotos y capturas que respaldan la asistencia.
 
 ## Asistencia registrada
