@@ -23,6 +23,10 @@ Bitácora personal de **Aaron Ali Carballo Paredes** con la línea de tiempo, lo
 
 ## Extras incluidos
 
+Puedes visualizar e interactuar directamente con la línea del tiempo desde tu navegador haciendo clic en los siguientes enlaces:
+
+* **[Ver línea del tiempo](https://carballo1305.github.io/Practicas_BDN_correcion/CongresoNEXT26/linea_tiempo.html)** — Haz click para observar la linea del tiempo, en esta línea del tiempo se puede apreciar evidencias y aprendizajes adquiridos durante la semana del Congreso Internacional NEXT UTXJ 2026.
+
 - **Mapa de la semana** con el resumen de cada día.
 - **Glosario de 26 términos** con buscador y filtros por categoría (IA, datos, seguridad, ML, salud y desarrollo).
 - **Galería de evidencias** agrupada por día, con visor ampliado.
