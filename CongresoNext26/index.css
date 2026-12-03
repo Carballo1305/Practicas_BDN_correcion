@@ -1,0 +1,7 @@
+/* ============================================================
+   Congreso NEXT UTXJ 2026 · Redirección
+   Estilos separados de index.html
+   ============================================================ */
+
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0712;color:#f3e8ff;font-family:Inter,"Segoe UI",Arial,sans-serif}
+  a{color:#c084fc}
