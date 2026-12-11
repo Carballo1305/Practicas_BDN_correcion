@@ -1,6 +1,7 @@
 const express = require('express');
+const bcrypt = require('bcryptjs');
 const { pgPool, registrarAuditoria } = require('../config/db');
-const { verifyToken, authorizeRoles } = require('../middleware/auth');
+const { verifyToken, authorizeRoles, normalizeRole } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -9,6 +10,7 @@ router.get('/stats', verifyToken, async (req, res) => {
   try {
     const q = await pgPool.query(`
       SELECT
+        (SELECT COUNT(*)::int FROM tb_people) AS total_people,
         (SELECT COUNT(*)::int FROM tb_users) AS total_users,
         (SELECT COUNT(*)::int FROM tb_products) AS total_products,
         (SELECT COUNT(*)::int FROM tb_orders) AS total_orders,
@@ -18,6 +20,130 @@ router.get('/stats', verifyToken, async (req, res) => {
     res.json({ ok: true, engine: 'PostgreSQL 16 (db_test_7b)', stats: q.rows[0] });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// GET /api/sql/people - Listar personas con su usuario vinculado
+router.get('/people', verifyToken, async (req, res) => {
+  try {
+    const limit = Math.min(Number(req.query.limit || 25), 100);
+    const offset = Number(req.query.offset || 0);
+    const q = await pgPool.query(
+      `SELECT p."person_ID", p."user_ID", p.courtesy_title, p.given_names, p.family_names,
+              p.birth_date, p.gender, p.country_code, p.phone, p.status AS person_status,
+              p.creation_date, u.email, u.nick, u.roles, u.status AS user_status
+       FROM tb_people p
+       LEFT JOIN tb_users u ON u."ID" = p."user_ID"
+       ORDER BY p."person_ID" DESC
+       LIMIT $1 OFFSET $2`,
+      [limit, offset]
+    );
+    res.json({ ok: true, count: q.rows.length, data: q.rows });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// POST /api/sql/people - Crear persona y generar automáticamente su usuario en tb_users
+router.post('/people', async (req, res) => {
+  const client = await pgPool.connect();
+  try {
+    const {
+      courtesy_title = null,
+      given_names,
+      family_names = null,
+      birth_date = null,
+      gender,
+      country_code = 'MX',
+      phone = null,
+      email,
+      nick,
+      password,
+      role = 'comprador'
+    } = req.body;
+
+    if (!given_names || !gender || !email || !nick || !password) {
+      return res.status(400).json({
+        ok: false,
+        error: 'given_names, gender, email, nick y password son obligatorios'
+      });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanRole = normalizeRole(role);
+
+    // Validar correo duplicado (Caso SQL-02 -> 409 Conflict)
+    const exists = await client.query(
+      'SELECT "ID" FROM tb_users WHERE LOWER(email) = $1 LIMIT 1',
+      [cleanEmail]
+    );
+    if (exists.rows.length > 0) {
+      return res.status(409).json({
+        ok: false,
+        error: 'El correo electrónico ya está registrado en el sistema'
+      });
+    }
+
+    const hashed = await bcrypt.hash(String(password), 10);
+
+    await client.query('BEGIN');
+
+    // 1. Generar cuenta de acceso en tb_users
+    const userRes = await client.query(
+      `INSERT INTO tb_users (email, nick, roles, password, creation_date, last_update, status)
+       VALUES ($1, $2, $3, $4, NOW(), NOW(), 'ACTIVE')
+       RETURNING "ID", email, nick, roles, status, creation_date`,
+      [cleanEmail, nick.trim(), cleanRole, hashed]
+    );
+    const newUser = userRes.rows[0];
+
+    // 2. Registrar persona en tb_people vinculada a tb_users("ID")
+    const personRes = await client.query(
+      `INSERT INTO tb_people (
+         "user_ID", courtesy_title, given_names, family_names,
+         birth_date, gender, country_code, phone, status, creation_date, last_update
+       )
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'ACTIVE', NOW(), NOW())
+       RETURNING *`,
+      [
+        newUser.ID,
+        courtesy_title,
+        given_names.trim(),
+        family_names,
+        birth_date,
+        gender.trim(),
+        country_code,
+        phone
+      ]
+    );
+    const newPerson = personRes.rows[0];
+
+    await client.query('COMMIT');
+
+    await registrarAuditoria({
+      operacion: 'CREATE',
+      usuario: newUser.email,
+      rol: cleanRole,
+      ip: req.ip,
+      entidad: 'tb_people',
+      documentoId: String(newPerson.person_ID),
+      descripcion: `Persona creada (${newPerson.given_names}) con generación automática de usuario (${newUser.email})`,
+      estado: 'SUCCESS',
+      userId: newUser.ID,
+      datosPosteriores: { person: newPerson, user: newUser }
+    });
+
+    return res.status(201).json({
+      ok: true,
+      message: 'Persona creada y usuario generado automáticamente',
+      person: newPerson,
+      user: newUser
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    return res.status(500).json({ ok: false, error: err.message });
+  } finally {
+    client.release();
   }
 });
 

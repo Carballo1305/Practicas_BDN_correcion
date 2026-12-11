@@ -57,7 +57,7 @@ const swaggerDocument = {
     '/api/auth/register': {
       post: {
         tags: ['Autenticación & 7 Roles RBAC'],
-        summary: 'Registrar usuario en PostgreSQL (tb_users)',
+        summary: 'Registrar persona y generar su cuenta de usuario vinculada (tb_people + tb_users)',
         security: [],
         requestBody: {
           required: true,
@@ -65,9 +65,16 @@ const swaggerDocument = {
             'application/json': {
               schema: {
                 type: 'object',
-                required: ['email', 'nick', 'password'],
+                required: ['given_names', 'gender', 'email', 'nick', 'password'],
                 properties: {
-                  email: { type: 'string', example: 'prueba.u3@utxj.edu.mx' },
+                  courtesy_title: { type: 'string', example: 'Ing.' },
+                  given_names: { type: 'string', example: 'Aaron Ali' },
+                  family_names: { type: 'string', example: 'Carballo Paredes' },
+                  birth_date: { type: 'string', format: 'date', example: '2003-05-13' },
+                  gender: { type: 'string', example: 'Masculino' },
+                  country_code: { type: 'string', example: 'MX' },
+                  phone: { type: 'string', example: '7641002030' },
+                  email: { type: 'string', example: 'aaron.u3@utxj.edu.mx' },
                   nick: { type: 'string', example: 'aaron_u3' },
                   password: { type: 'string', example: 'Pass1234*' },
                   role: { type: 'string', example: 'comprador' }
@@ -76,7 +83,10 @@ const swaggerDocument = {
             }
           }
         },
-        responses: { 201: { description: 'Usuario creado' } }
+        responses: {
+          201: { description: 'Persona y usuario creados correctamente' },
+          409: { description: 'El correo electrónico ya está registrado' }
+        }
       }
     },
     '/api/auth/login': {
@@ -92,7 +102,7 @@ const swaggerDocument = {
                 type: 'object',
                 required: ['email', 'password'],
                 properties: {
-                  email: { type: 'string', example: 'prueba.u3@utxj.edu.mx' },
+                  email: { type: 'string', example: 'aaron.u3@utxj.edu.mx' },
                   password: { type: 'string', example: 'Pass1234*' }
                 }
               }
@@ -114,6 +124,50 @@ const swaggerDocument = {
         tags: ['PostgreSQL (Relacional)'],
         summary: 'Conteo de registros migrados en PostgreSQL (db_test_7b)',
         responses: { 200: { description: 'Estadísticas SQL' } }
+      }
+    },
+    '/api/sql/people': {
+      get: {
+        tags: ['PostgreSQL (Relacional)'],
+        summary: 'Listar personas (tb_people) junto con su usuario vinculado (tb_users)',
+        parameters: [
+          { name: 'limit', in: 'query', schema: { type: 'integer', default: 25 } },
+          { name: 'offset', in: 'query', schema: { type: 'integer', default: 0 } }
+        ],
+        responses: { 200: { description: 'Listado de personas y usuarios' } }
+      },
+      post: {
+        tags: ['PostgreSQL (Relacional)'],
+        summary: 'Crear persona en tb_people y generar automáticamente su usuario en tb_users',
+        security: [],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['given_names', 'gender', 'email', 'nick', 'password'],
+                properties: {
+                  courtesy_title: { type: 'string', example: 'Ing.' },
+                  given_names: { type: 'string', example: 'Dara' },
+                  family_names: { type: 'string', example: 'Gómez Santos' },
+                  birth_date: { type: 'string', format: 'date', example: '2003-08-21' },
+                  gender: { type: 'string', example: 'Femenino' },
+                  country_code: { type: 'string', example: 'MX' },
+                  phone: { type: 'string', example: '7641234567' },
+                  email: { type: 'string', example: 'dara.u3@utxj.edu.mx' },
+                  nick: { type: 'string', example: 'dara_u3' },
+                  password: { type: 'string', example: 'Pass1234*' },
+                  role: { type: 'string', example: 'comprador' }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          201: { description: 'Persona creada y usuario generado automáticamente' },
+          409: { description: 'Correo duplicado' }
+        }
       }
     },
     '/api/sql/products': {
