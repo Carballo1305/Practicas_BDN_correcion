@@ -77,64 +77,272 @@ router.get('/user-360/:id', verifyToken, authorizeRoles('admin', 'soporte', 'aud
   }
 });
 
-// POST /api/hybrid/checkout - Transacción híbrida: descuenta stock + crea orden en PG + guía tracking en MongoDB
-router.post('/checkout', verifyToken, authorizeRoles('admin', 'comprador'), async (req, res) => {
+// POST /api/hybrid/cart/items - Paso 1 de compra: Crea/usa carrito en tb_carts y agrega producto en tbd_cart_items
+router.post('/cart/items', verifyToken, authorizeRoles('admin', 'comprador'), async (req, res) => {
   const client = await pgPool.connect();
   try {
-    const { product_id, quantity = 1, carrier = 'ESTAFETA_NEXTDAY' } = req.body;
-    const prodId = Number(product_id);
-    const qty = Number(quantity);
+    const buyerId = Number(req.body.user_id || req.user.id || 1);
+    const prodId = Number(req.body.product_id);
+    const qty = Number(req.body.quantity || 1);
 
     if (!prodId || qty < 1) {
-      return res.status(400).json({ ok: false, error: 'product_id y quantity >= 1 son requeridos' });
+      return res.status(400).json({ ok: false, error: 'product_id y quantity >= 1 son obligatorios' });
     }
 
     await client.query('BEGIN');
 
-    const prodQ = await client.query(`SELECT * FROM tb_products WHERE "ID" = $1 FOR UPDATE`, [prodId]);
-    if (prodQ.rows.length === 0) throw new Error('Producto no encontrado');
+    // Verificar producto y stock en tb_products
+    const prodQ = await client.query(
+      `SELECT "ID", "SKU", name, current_price, current_stock FROM tb_products WHERE "ID" = $1`,
+      [prodId]
+    );
+    if (prodQ.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ ok: false, error: `Producto ${prodId} no existe en tb_products` });
+    }
     const product = prodQ.rows[0];
-    if (Number(product.current_stock) < qty) throw new Error('Stock insuficiente en PostgreSQL');
+    if (Number(product.current_stock) < qty) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ ok: false, error: `Stock insuficiente (disponible: ${product.current_stock})` });
+    }
 
-    const addrQ = await client.query(`SELECT "ID" FROM tb_user_addresses LIMIT 1`);
+    // Obtener provider_ID válido para ese producto (o fallback a 1)
+    const provQ = await client.query(
+      `SELECT "user_ID" AS provider_id FROM tbd_products_users_providers WHERE "product_ID" = $1 LIMIT 1`,
+      [prodId]
+    );
+    const providerId = Number(req.body.provider_id || provQ.rows[0]?.provider_id || 1);
+
+    // Buscar carrito ACTIVE del usuario en tb_carts o crear uno nuevo
+    let cartQ = await client.query(
+      `SELECT * FROM tb_carts WHERE "user_ID" = $1 AND status = 'ACTIVE' ORDER BY "ID" DESC LIMIT 1`,
+      [buyerId]
+    );
+    if (cartQ.rows.length === 0) {
+      cartQ = await client.query(
+        `INSERT INTO tb_carts ("user_ID", status, creation_date, last_update)
+         VALUES ($1, 'ACTIVE', NOW(), NOW())
+         RETURNING *`,
+        [buyerId]
+      );
+    }
+    const cart = cartQ.rows[0];
+
+    // Insertar o acumular cantidad en tbd_cart_items (PK: cart_ID, provider_ID, product_ID)
+    const itemQ = await client.query(
+      `INSERT INTO tbd_cart_items ("cart_ID", "provider_ID", "product_ID", quantity, creation_date)
+       VALUES ($1, $2, $3, $4, NOW())
+       ON CONFLICT ("cart_ID", "provider_ID", "product_ID")
+       DO UPDATE SET quantity = tbd_cart_items.quantity + EXCLUDED.quantity
+       RETURNING *`,
+      [cart.ID, providerId, prodId, qty]
+    );
+
+    await client.query(`UPDATE tb_carts SET last_update = NOW() WHERE "ID" = $1`, [cart.ID]);
+    await client.query('COMMIT');
+
+    await registrarAuditoria({
+      operacion: 'CREATE',
+      usuario: req.user.email,
+      rol: req.user.role,
+      ip: req.ip,
+      entidad: 'tb_carts + tbd_cart_items',
+      documentoId: `cart:${cart.ID}/prod:${prodId}`,
+      descripcion: `Producto ${product.name} (x${qty}) agregado al carrito #${cart.ID}`,
+      userId: buyerId,
+      productId: prodId,
+      datosPosteriores: itemQ.rows[0]
+    });
+
+    return res.status(201).json({
+      ok: true,
+      message: 'Producto agregado al carrito (tb_carts + tbd_cart_items)',
+      cart,
+      item: itemQ.rows[0],
+      product: { ID: product.ID, name: product.name, unit_price: product.current_price }
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    return res.status(500).json({ ok: false, error: err.message });
+  } finally {
+    client.release();
+  }
+});
+
+// GET /api/hybrid/cart - Paso 2 de compra: Ver carrito activo y sus ítems en tbd_cart_items
+router.get('/cart', verifyToken, authorizeRoles('admin', 'comprador'), async (req, res) => {
+  try {
+    const buyerId = Number(req.query.user_id || req.user.id || 1);
+    const cartQ = await pgPool.query(
+      `SELECT * FROM tb_carts WHERE "user_ID" = $1 AND status = 'ACTIVE' ORDER BY "ID" DESC LIMIT 1`,
+      [buyerId]
+    );
+    if (cartQ.rows.length === 0) {
+      return res.json({ ok: true, cart: null, items: [], total_estimate: 0 });
+    }
+    const cart = cartQ.rows[0];
+    const itemsQ = await pgPool.query(
+      `SELECT ci."cart_ID", ci."provider_ID", ci."product_ID", ci.quantity, ci.creation_date,
+              p."SKU", p.name AS product_name, p.current_price,
+              (ci.quantity * p.current_price)::numeric(12,2) AS line_subtotal
+       FROM tbd_cart_items ci
+       JOIN tb_products p ON p."ID" = ci."product_ID"
+       WHERE ci."cart_ID" = $1`,
+      [cart.ID]
+    );
+    const subtotal = itemsQ.rows.reduce((acc, r) => acc + Number(r.line_subtotal), 0);
+    return res.json({
+      ok: true,
+      cart,
+      items: itemsQ.rows,
+      subtotal_estimate: Number(subtotal.toFixed(2))
+    });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// POST /api/hybrid/checkout - Paso 3 de compra: Convierte tb_carts + tbd_cart_items -> tb_orders + tbd_order_items + tb_payments + tb_shipments + MongoDB tracking
+router.post('/checkout', verifyToken, authorizeRoles('admin', 'comprador'), async (req, res) => {
+  const client = await pgPool.connect();
+  try {
+    const {
+      user_id,
+      product_id,
+      quantity = 1,
+      carrier = 'ESTAFETA_NEXTDAY',
+      currency = 'MXN'
+    } = req.body || {};
+
+    const buyerId = Number(user_id || req.user.id || 1);
+
+    await client.query('BEGIN');
+
+    // 1. Revisar si el usuario tiene carrito ACTIVE con ítems en tbd_cart_items
+    const cartQ = await client.query(
+      `SELECT * FROM tb_carts WHERE "user_ID" = $1 AND status = 'ACTIVE' ORDER BY "ID" DESC LIMIT 1 FOR UPDATE`,
+      [buyerId]
+    );
+
+    let itemsToBuy = [];
+    let activeCartId = null;
+
+    if (cartQ.rows.length > 0) {
+      activeCartId = cartQ.rows[0].ID;
+      const cartItemsQ = await client.query(
+        `SELECT ci."product_ID" AS product_id, ci."provider_ID" AS provider_id, ci.quantity,
+                p.name, p.current_price, p.current_stock
+         FROM tbd_cart_items ci
+         JOIN tb_products p ON p."ID" = ci."product_ID"
+         WHERE ci."cart_ID" = $1
+         FOR UPDATE OF p`,
+        [activeCartId]
+      );
+      itemsToBuy = cartItemsQ.rows;
+    }
+
+    // Fallback: si el carrito estaba vacío pero mandaron product_id directo, lo procesa igual
+    if (itemsToBuy.length === 0) {
+      const prodId = Number(product_id);
+      const qty = Number(quantity);
+      if (!prodId || qty < 1) {
+        throw new Error('Tu carrito está vacío. Agrega productos primero en POST /api/hybrid/cart/items o envía product_id');
+      }
+      const prodQ = await client.query(
+        `SELECT "ID" AS product_id, 1 AS provider_id, $2::int AS quantity, name, current_price, current_stock
+         FROM tb_products WHERE "ID" = $1 FOR UPDATE`,
+        [prodId, qty]
+      );
+      if (prodQ.rows.length === 0) throw new Error('Producto no encontrado');
+      itemsToBuy = prodQ.rows;
+    }
+
+    // Validar stock de cada línea del carrito y calcular subtotal
+    let subtotal = 0;
+    for (const item of itemsToBuy) {
+      if (Number(item.current_stock) < Number(item.quantity)) {
+        throw new Error(`Stock insuficiente para ${item.name} (disponible: ${item.current_stock})`);
+      }
+      subtotal += Number(item.current_price) * Number(item.quantity);
+    }
+
+    // Buscar dirección válida en tb_user_addresses (preferentemente del comprador)
+    const addrQ = await client.query(
+      `SELECT "ID" FROM tb_user_addresses WHERE "user_ID" = $1
+       UNION ALL
+       SELECT "ID" FROM tb_user_addresses LIMIT 1`,
+      [buyerId]
+    );
     const addressId = addrQ.rows[0]?.ID || 1;
-    const buyerId = Number(req.user.id || 1);
 
-    const subtotal = Number(product.current_price) * qty;
     const shipping = 99.0;
-    const total = subtotal + shipping;
+    const total = Number((subtotal + shipping).toFixed(2));
     const orderNumber = `ORD-HYB-${Date.now()}`;
+    const trackingCode = `TRK-${orderNumber}`;
 
+    // 2. Crear orden en tb_orders
     const ordQ = await client.query(
       `INSERT INTO tb_orders ("buyer_ID", "address_ID", order_number, subtotal, shipping_total, total_amount, order_status, status, creation_date, last_update)
        VALUES ($1, $2, $3, $4, $5, $6, 'CONFIRMED', 'ACTIVE', NOW(), NOW())
        RETURNING *`,
-      [buyerId, addressId, orderNumber, subtotal, shipping, total]
+      [buyerId, addressId, orderNumber, subtotal.toFixed(2), shipping, total]
     );
     const order = ordQ.rows[0];
 
-    await client.query(
-      `INSERT INTO tbd_order_items ("seller_order_ID", "product_ID", "provider_ID", product_name, quantity, unit_price, subtotal, creation_date)
-       VALUES ($1, $2, 1, $3, $4, $5, $6, NOW())`,
-      [order.ID, prodId, product.name, qty, product.current_price, subtotal]
+    // 3. Insertar cada línea en tbd_order_items y descontar inventario en tb_products
+    const insertedItems = [];
+    for (const item of itemsToBuy) {
+      const lineSub = Number((Number(item.current_price) * Number(item.quantity)).toFixed(2));
+      const oiQ = await client.query(
+        `INSERT INTO tbd_order_items ("seller_order_ID", "product_ID", "provider_ID", product_name, quantity, unit_price, subtotal, creation_date)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
+         RETURNING *`,
+        [order.ID, item.product_id, item.provider_id, item.name, item.quantity, item.current_price, lineSub]
+      );
+      insertedItems.push(oiQ.rows[0]);
+
+      await client.query(
+        `UPDATE tb_products SET current_stock = current_stock - $1, last_update = NOW() WHERE "ID" = $2`,
+        [item.quantity, item.product_id]
+      );
+    }
+
+    // 4. Registrar pago en tb_payments
+    const pmQ = await client.query(`SELECT "ID" FROM tb_payment_methods ORDER BY "ID" ASC LIMIT 1`);
+    const paymentMethodId = pmQ.rows[0]?.ID || 1;
+    const payQ = await client.query(
+      `INSERT INTO tb_payments ("order_ID", "payment_method_ID", amount, currency, payment_status, payment_date, status, creation_date, last_update)
+       VALUES ($1, $2, $3, $4, 'COMPLETED', NOW(), 'ACTIVE', NOW(), NOW())
+       RETURNING *`,
+      [order.ID, paymentMethodId, total, currency]
     );
 
-    await client.query(
-      `UPDATE tb_products SET current_stock = current_stock - $1, last_update = NOW() WHERE "ID" = $2`,
-      [qty, prodId]
+    // 5. Registrar envío relacional en tb_shipments
+    const shipQ = await client.query(
+      `INSERT INTO tb_shipments ("order_ID", carrier, tracking_number, shipment_status, status, creation_date, last_update)
+       VALUES ($1, $2, $3, 'PENDING', 'ACTIVE', NOW(), NOW())
+       RETURNING *`,
+      [order.ID, String(carrier), trackingCode]
     );
+
+    // 6. Vaciar tbd_cart_items y marcar carrito como CONVERTED en tb_carts
+    if (activeCartId) {
+      await client.query(`DELETE FROM tbd_cart_items WHERE "cart_ID" = $1`, [activeCartId]);
+      await client.query(`UPDATE tb_carts SET status = 'CONVERTED', last_update = NOW() WHERE "ID" = $1`, [activeCartId]);
+    }
 
     await client.query('COMMIT');
 
+    // 7. Insertar guía de rastreo en MongoDB (col_shipment_tracking)
     const db = getMongoDb();
     const trackingDoc = {
-      tracking_code: `TRK-${orderNumber}`,
+      tracking_code: trackingCode,
       pg_order_id: new Int32(Number(order.ID)),
       pg_user_id: new Int32(buyerId),
       status: 'PENDING',
       carrier: String(carrier),
       updated_at: new Date(),
-      audit_marker: 'HYBRID_CHECKOUT_U3'
+      audit_marker: 'HYBRID_CHECKOUT_CART_U3'
     };
     const mongoIns = await db.collection('col_shipment_tracking').insertOne(trackingDoc);
 
@@ -145,21 +353,26 @@ router.post('/checkout', verifyToken, authorizeRoles('admin', 'comprador'), asyn
       ip: req.ip,
       entidad: 'HYBRID_CHECKOUT',
       documentoId: `${orderNumber} / ${mongoIns.insertedId}`,
-      descripcion: `Compra híbrida: Orden PG #${order.ID} + Guía Mongo ${trackingDoc.tracking_code}`,
+      descripcion: `Checkout completo desde carrito #${activeCartId || 'DIRECT'}: Orden PG #${order.ID} (${insertedItems.length} ítems) + Pago + Guía Mongo ${trackingCode}`,
       userId: buyerId,
-      productId: prodId,
-      datosPosteriores: { order, tracking: trackingDoc }
+      datosPosteriores: { order, items_count: insertedItems.length, tracking: trackingDoc }
     });
 
-    res.status(201).json({
+    return res.status(201).json({
       ok: true,
-      message: 'Transacción híbrida completada en PostgreSQL + MongoDB',
-      postgresql_order: order,
+      message: 'Flujo completo de compra ejecutado: Carrito -> Orden -> Items -> Pago -> Envío SQL + Tracking MongoDB',
+      converted_cart_id: activeCartId,
+      postgresql: {
+        order,
+        order_items: insertedItems,
+        payment: payQ.rows[0],
+        shipment: shipQ.rows[0]
+      },
       mongodb_tracking: { _id: mongoIns.insertedId, ...trackingDoc }
     });
   } catch (err) {
     await client.query('ROLLBACK');
-    res.status(400).json({ ok: false, error: err.message });
+    return res.status(400).json({ ok: false, error: err.message });
   } finally {
     client.release();
   }

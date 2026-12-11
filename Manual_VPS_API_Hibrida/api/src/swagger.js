@@ -4,7 +4,7 @@ const swaggerDocument = {
     title: 'API REST Híbrida UTXJ - Unidad 3 (PostgreSQL + MongoDB)',
     version: '1.0.0',
     description:
-      'API híbrida con autenticación JWT, control de acceso basado en 7 roles (admin, vendedor, comprador, soporte, logistica, auditor, invitado), auditoría dual (tb_logs + col_logs), consultas cruzadas 360 y simulación masiva.'
+      'API híbrida con autenticación JWT, control de acceso basado en 7 roles (admin, vendedor, comprador, soporte, logistica, auditor, invitado), auditoría dual (tb_logs + col_logs), flujo completo de compra (carrito -> orden -> pago -> envío), consultas cruzadas 360 y simulación masiva.'
   },
   servers: [
     { url: 'http://5.183.9.45:40039', description: 'Servidor VPS Producción' },
@@ -352,10 +352,10 @@ const swaggerDocument = {
         responses: { 200: { description: 'Expediente híbrido' } }
       }
     },
-    '/api/hybrid/checkout': {
+    '/api/hybrid/cart/items': {
       post: {
         tags: ['Operaciones Híbridas (SQL + NoSQL)'],
-        summary: 'Transacción híbrida: crea orden y descuenta stock en PostgreSQL + genera guía en MongoDB',
+        summary: 'Paso 1 Compra: Crear/usar carrito en tb_carts y agregar producto en tbd_cart_items',
         requestBody: {
           required: true,
           content: {
@@ -365,14 +365,41 @@ const swaggerDocument = {
                 required: ['product_id', 'quantity'],
                 properties: {
                   product_id: { type: 'integer', example: 1 },
-                  quantity: { type: 'integer', example: 2 },
-                  carrier: { type: 'string', example: 'FEDEX_PRIORITY' }
+                  quantity: { type: 'integer', example: 2 }
                 }
               }
             }
           }
         },
-        responses: { 201: { description: 'Compra híbrida exitosa' } }
+        responses: { 201: { description: 'Producto agregado al carrito (tb_carts + tbd_cart_items)' } }
+      }
+    },
+    '/api/hybrid/cart': {
+      get: {
+        tags: ['Operaciones Híbridas (SQL + NoSQL)'],
+        summary: 'Paso 2 Compra: Ver carrito activo (tb_carts) y sus ítems (tbd_cart_items)',
+        responses: { 200: { description: 'Detalle del carrito activo' } }
+      }
+    },
+    '/api/hybrid/checkout': {
+      post: {
+        tags: ['Operaciones Híbridas (SQL + NoSQL)'],
+        summary: 'Paso 3 Compra: Convierte carrito en Orden (tb_orders + tbd_order_items), descuenta stock, registra pago (tb_payments), envío (tb_shipments) y guía en MongoDB',
+        requestBody: {
+          required: false,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  carrier: { type: 'string', example: 'FEDEX_PRIORITY' },
+                  currency: { type: 'string', example: 'MXN' }
+                }
+              }
+            }
+          }
+        },
+        responses: { 201: { description: 'Compra híbrida completada desde carrito' } }
       }
     },
     '/api/hybrid/simulate-traffic': {
