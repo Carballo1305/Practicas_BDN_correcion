@@ -41,7 +41,7 @@ SELECT
   COALESCE(STRING_AGG(DISTINCT c.name, ', '), 'Sin categoría') AS categorias
 FROM tb_products p
 LEFT JOIN tbd_products_categories pc ON p."ID" = pc."product_ID"
-LEFT JOIN tbc_categories c ON pc."category_ID" = c."ID"
+LEFT JOIN tbc_categories c ON pc."category_ID" = c.id
 GROUP BY p."ID", p."SKU", p.name, p.description, p.current_price, p.current_stock, p.status;
 
 CREATE OR REPLACE VIEW vw_resumen_ordenes AS
