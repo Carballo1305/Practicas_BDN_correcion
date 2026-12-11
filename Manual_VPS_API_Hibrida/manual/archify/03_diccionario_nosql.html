@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archify+ | Schemas y Diccionario NoSQL - pivot_db</title>
+<style>
+:root{--navy:#1B365D;--slate:#2C5282;--slate2:#3A6EA5;--bg:#F4F7FB;--card:#FFFFFF;--line:#D9E3EF;--ink:#1F2D3D;--muted:#6B7C8F;--pkbg:#FFF8E6;--fkbg:#EBF4FF;--uqbg:#F3EEFF}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:'Inter','Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+.topbar{background:linear-gradient(135deg,var(--navy),#10243f 60%,var(--slate));color:#fff;padding:28px;position:sticky;top:0;z-index:50;box-shadow:0 4px 18px rgba(16,36,63,.22)}
+.topbar-inner{max-width:1400px;margin:0 auto}
+.brand-kicker{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;opacity:.85;margin-bottom:6px}
+h1{margin:0;font-size:28px;font-weight:700}.subtitle{margin:8px 0 0;opacity:.9;font-size:14px;max-width:980px}
+.meta-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:6px 10px;border-radius:999px;font-size:12px}
+.toolbar{max-width:1400px;margin:18px auto 0;padding:0 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.search-wrap{flex:1 1 340px;position:relative}
+.search-wrap input{width:100%;padding:13px 14px 13px 42px;border:1px solid #C9D8E8;border-radius:10px;font-size:14px;background:#fff}
+.search-wrap input:focus{outline:none;border-color:var(--slate2);box-shadow:0 0 0 3px rgba(58,110,165,.12)}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--muted)}.stat strong{color:var(--navy);font-size:16px;margin-right:4px}
+main{max-width:1400px;margin:18px auto 40px;padding:0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:18px;box-shadow:0 2px 8px rgba(27,54,93,.05);overflow:hidden}
+.card-h{padding:18px 20px 10px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;border-bottom:1px solid #EDF2F7}
+.card h2{margin:0;font-size:20px;color:var(--navy);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.desc{margin:6px 0 0;color:var(--muted);font-size:13px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}.pill{background:#EDF4FB;color:var(--slate);border:1px solid #D5E5F5;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.pill-green{background:#F0FAF4;color:#276749;border-color:#CFE8D8}
+.meta-line{padding:10px 20px;font-size:12px;color:#55697D;background:#FAFCFE;border-bottom:1px solid #EDF2F7}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;min-width:920px}
+thead th{position:sticky;top:72px;background:#F0F5FA;color:var(--navy);text-align:left;padding:11px 12px;font-size:12px;letter-spacing:.3px;text-transform:uppercase;border-bottom:2px solid #C9D8E8;z-index:5}
+td{padding:10px 12px;border-bottom:1px solid #EDF2F7;vertical-align:top}
+tbody tr:hover{background:#F8FBFE}
+code.fn{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;color:#163B63;background:#F2F6FA;padding:2px 5px;border-radius:4px}
+.badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.badge-req{color:#9B2C2C;background:#FFF5F5;border-color:#FED7D7}
+.badge-opt{color:#6B7280;background:#F7F8FA;border-color:#E5E7EB}
+.badge-pk{color:#8A5A00;background:var(--pkbg);border-color:#F2DDA6}
+.badge-fk{color:#1F5C99;background:var(--fkbg);border-color:#CFE2F7}
+.badge-idx{color:#276749;background:#F0FAF4;border-color:#CBE8D6}
+.badge-uq{color:#5A35A3;background:var(--uqbg);border-color:#DDD0F7}
+.type{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;border:1px solid transparent}
+.t-str{color:#1F5C99;background:#EEF5FC;border-color:#D5E6F7}.t-num{color:#155E52;background:#ECF8F5;border-color:#CFEAE4}
+.t-bool{color:#276749;background:#F0FAF4;border-color:#D3EBDD}.t-date{color:#6B46A8;background:#F5F1FB;border-color:#E2D8F5}
+.t-obj{color:#975A16;background:#FFF8EA;border-color:#F3E0B8}.t-arr{color:#B83280;background:#FDF2F8;border-color:#F5D0E6}
+.t-enum{color:#C05621;background:#FFF7F2;border-color:#F4DCCF}.t-any{color:#4A5A6A;background:#F7F9FB;border-color:#E3E8EE}
+.muted{color:#8A97A5}.note{margin-top:10px;padding:12px 14px;background:#F7FAFD;border-left:4px solid var(--slate);border-radius:0 8px 8px 0;color:#4F6275;font-size:13px}
+.footer{max-width:1400px;margin:0 auto 30px;padding:0 20px;color:var(--muted);font-size:12px}
+.footer-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;padding:16px 20px}
+.mini{background:#FAFCFE;border:1px solid #E6EDF5;border-radius:10px;padding:14px}
+.mini h3{margin:0 0 8px;font-size:13px;color:var(--navy);text-transform:uppercase;letter-spacing:.4px}
+.mini ul{margin:0;padding-left:18px;font-size:13px;color:#4F6275}
+.mini li{margin:4px 0}
+.hidden{display:none !important}
+@media (max-width:900px){.topbar{padding:20px 16px}h1{font-size:22px}.toolbar,main,.footer{padding-left:14px;padding-right:14px}thead th{top:116px}}
+@media print{body{background:#fff}.topbar{position:static;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}.toolbar{display:none !important}.card{break-inside:avoid;box-shadow:none;border:1px solid #999}thead th{position:static}.table-wrap{overflow:visible}table{min-width:0;font-size:10px}td,th{padding:5px 6px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-kicker">Archify+ · Unidad 3 · Fase B</div>
+    <h1>Schemas y Diccionario NoSQL</h1>
+    <p class="subtitle">Modelo documental desplegado en <strong>MongoDB 7</strong> (<code>pivot_db</code>) con validación <code>$jsonSchema</code> estricta (<code>validationLevel: strict</code>, <code>validationAction: error</code>). Define las 4 colecciones, campos BSON, índices y llaves lógicas de referencia cruzada hacia PostgreSQL.</p>
+    <div class="meta-chips">
+      <span class="chip">Motor: MongoDB 7</span>
+      <span class="chip">BD: pivot_db</span>
+      <span class="chip">4 colecciones</span>
+      <span class="chip">Validación $jsonSchema (strict/error)</span>
+      <span class="chip">Referencias cruzadas: pg_user_id / pg_product_id / pg_order_id</span>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input id="q" type="search" placeholder="Filtrar por colección, campo, tipo o descripción..." oninput="applyFilter()" autocomplete="off">
+  </div>
+  <div class="stats">
+    <div class="stat"><strong>4</strong> colecciones</div>
+    <div class="stat"><strong id="visibleCount">30</strong> campos visibles</div>
+  </div>
+</div>
+
+<main id="content">
+
+  <!-- col_users_adress -->
+  <section class="card coll" data-coll="col_users_adress">
+    <div class="card-h">
+      <div>
+        <h2>col_users_adress</h2>
+        <p class="desc">Direcciones extendidas de usuario en formato documental (complementa <code>tb_user_addresses</code> de PostgreSQL). Permite evolución flexible sin migraciones rígidas.</p>
+      </div>
+      <div class="pills"><span class="pill">6 campos de negocio</span><span class="pill pill-green">$jsonSchema strict</span></div>
+    </div>
+    <div class="meta-line"><strong>Requeridos:</strong> pg_user_id, street, city, state, postal_code, is_default · <strong>additionalProperties:</strong> false · <strong>Índice:</strong> <code>{ pg_user_id: 1 }</code></div>
+    <div class="table-wrap"><table><thead><tr><th>Campo</th><th>Tipo BSON</th><th>Req.</th><th>Regla / Validación</th><th>Referencia cruzada</th><th>Descripción</th></tr></thead><tbody>
+      <tr class="row" data-search="col_users_adress _id objectid pk"><td><code class="fn">_id</code></td><td><span class="type t-obj">objectId</span></td><td><span class="badge badge-opt">AUTO</span></td><td>Generado por MongoDB</td><td><span class="muted">—</span></td><td>Identificador único del documento.</td></tr>
+      <tr class="row" data-search="col_users_adress pg_user_id number fk postgres"><td><code class="fn">pg_user_id</code></td><td><span class="type t-num">number (int)</span></td><td><span class="badge badge-req">REQ</span></td><td>minimum: 1</td><td><span class="badge badge-fk">FK lógica → tb_users."ID"</span></td><td>ID del usuario en PostgreSQL.</td></tr>
+      <tr class="row" data-search="col_users_adress street string"><td><code class="fn">street</code></td><td><span class="type t-str">string</span></td><td><span class="badge badge-req">REQ</span></td><td>minLength: 5</td><td><span class="muted">—</span></td><td>Calle y número.</td></tr>
+      <tr class="row" data-search="col_users_adress city string"><td><code class="fn">city</code></td><td><span class="type t-str">string</span></td><td><span class="badge badge-req">REQ</span></td><td>minLength: 2</td><td><span class="muted">—</span></td><td>Ciudad.</td></tr>
+      <tr class="row" data-search="col_users_adress state string"><td><code class="fn">state</code></td><td><span class="type t-str">string</span></td><td><span class="badge badge-req">REQ</span></td><td>minLength: 2</td><td><span class="muted">—</span></td><td>Estado/provincia.</td></tr>
+      <tr class="row" data-search="col_users_adress postal_code string cp"><td><code class="fn">postal_code</code></td><td><span class="type t-str">string</span></td><td><span class="badge badge-req">REQ</span></td><td>pattern: ^[0-9]{5}$</td><td><span class="muted">—</span></td><td>Código postal (5 dígitos).</td></tr>
+      <tr class="row" data-search="col_users_adress is_default bool"><td><code class="fn">is_default</code></td><td><span class="type t-bool">bool</span></td><td><span class="badge badge-req">REQ</span></td><td>true / false</td><td><span class="muted">—</span></td><td>Marca dirección predeterminada.</td></tr>
+      <tr class="row" data-search="col_users_adress audit_marker string"><td><code class="fn">audit_marker</code></td><td><span class="type t-str">string</span></td><td><span class="badge badge-opt">OPT</span></td><td>—</td><td><span class="muted">—</span></td><td>Marca de auditoría/prueba (ej. API_HIBRIDA_U3).</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <!-- col_products_reviews -->
+  <section class="card coll" data-coll="col_products_reviews">
+    <div class="card-h">
+      <div>
+        <h2>col_products_reviews</h2>
+        <p class="desc">Reseñas y calificaciones de productos. Desacopla el volumen de comentarios del núcleo transaccional SQL y permite consultas rápidas por producto.</p>
+      </div>
+      <div class="pills"><span class="pill">7 campos de negocio</span><span class="pill pill-green">$jsonSchema strict</span></div>
+    </div>
+    <div class="meta-line"><strong>Requeridos:</strong> pg_product_id, pg_user_id, rating, comment · <strong>additionalProperties:</strong> false · <strong>Índice:</strong> <code>{ pg_product_id: 1, rating: -1 }</code></div>
+    <div class="table-wrap"><table><thead><tr><th>Campo</th><th>Tipo BSON</th><th>Req.</th><th>Regla / Validación</th><th>Referencia cruzada</th><th>Descripción</th></tr></thead><tbody>
+      <tr class="row" data-search="col_products_reviews _id objectid"><td><code class="fn">_id</code></td><td><span class="type t-obj">objectId</span></td><td><span class="badge badge-opt">AUTO</span></td><td>Generado por MongoDB</td><td><span class="muted">—</span></td><td>Identificador único del documento.</td></tr>
+      <tr class="row" data-search="col_products_reviews pg_product_id number fk"><td><code class="fn">pg_product_id</code></td><td><span class="type t-num">number (int)</span></td><td><span class="badge badge-req">REQ</span></td><td>minimum: 1</td><td><span class="badge badge-fk">FK lógica → tb_products."ID"</span></td><td>Producto en PostgreSQL.</td></tr>
+      <tr class="row" data-search="col_products_reviews pg_user_id number fk"><td><code class="fn">pg_user_id</code></td><td><span class="type t-num">number (int)</span></td><td><span class="badge badge-req">REQ</span></td><td>minimum: 1</td><td><span class="badge badge-fk">FK lógica → tb_users."ID"</span></td><td>Usuario autor en PostgreSQL.</td></tr>
+      <tr class="row" data-search="col_products_reviews rating number"><td><code class="fn">rating</code></td><td><span class="type t-num">number (int)</span></td><td><span class="badge badge-req">REQ</span></td><td>minimum: 1, maximum: 5</td><td><span class="muted">—</span></td><td>Calificación (1 a 5).</td></tr>
+      <tr class="row" data-search="col_products_reviews comment string"><td><code class="fn">comment</code></td><td><span class="type t-str">string</span></td><td><span class="badge badge-req">REQ</span></td><td>minLength: 3, maxLength: 1000</td><td><span class="muted">—</span></td><td>Comentario del usuario.</td></tr>
+      <tr class="row" data-search="col_products_reviews verified_purchase bool"><td><code class="fn">verified_purchase</code></td><td><span class="type t-bool">bool</span></td><td><span class="badge badge-opt">OPT</span></td><td>true / false</td><td><span class="muted">—</span></td><td>Indica compra verificada.</td></tr>
+      <tr class="row" data-search="col_products_reviews created_at date"><td><code class="fn">created_at</code></td><td><span class="type t-date">date</span></td><td><span class="badge badge-opt">OPT</span></td><td>ISODate</td><td><span class="muted">—</span></td><td>Fecha de creación.</td></tr>
+      <tr class="row" data-search="col_products_reviews audit_marker string"><td><code class="fn">audit_marker</code></td><td><span class="type t-str">string</span></td><td><span class="badge badge-opt">OPT</span></td><td>—</td><td><span class="muted">—</span></td><td>Marca de auditoría/prueba.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <!-- col_shipment_tracking -->
+  <section class="card coll" data-coll="col_shipment_tracking">
+    <div class="card-h">
+      <div>
+        <h2>col_shipment_tracking</h2>
+        <p class="desc">Seguimiento logístico de envíos (eventos de tracking). Complementa <code>tb_shipments</code> en PostgreSQL con trazabilidad flexible por orden/usuario.</p>
+      </div>
+      <div class="pills"><span class="pill">7 campos de negocio</span><span class="pill pill-green">$jsonSchema strict</span></div>
+    </div>
+    <div class="meta-line"><strong>Requeridos:</strong> tracking_code, pg_order_id, pg_user_id, status, carrier · <strong>additionalProperties:</strong> false · <strong>Índices:</strong> <code>{ tracking_code: 1 } UNIQUE</code>, <code>{ status: 1 }</code></div>
+    <div class="table-wrap"><table><thead><tr><th>Campo</th><th>Tipo BSON</th><th>Req.</th><th>Regla / Validación</th><th>Referencia cruzada</th><th>Descripción</th></tr></thead><tbody>
+      <tr class="row" data-search="col_shipment_tracking _id objectid"><td><code class="fn">_id</code></td><td><span class="type t-obj">objectId</span></td><td><span class="badge badge-opt">AUTO</span></td><td>Generado por MongoDB</td><td><span class="muted">—</span></td><td>Identificador único del documento.</td></tr>
+      <tr class="row" data-search="col_shipment_tracking tracking_code string unique"><td><code class="fn">tracking_code</code></td><td><span class="type t-str">string</span></td><td><span class="badge badge-req">REQ</span> <span class="badge badge-uq">UQ</span></td><td>minLength: 6, índice único</td><td><span class="muted">—</span></td><td>Código de guía/rastreo.</td></tr>
+      <tr class="row" data-search="col_shipment_tracking pg_order_id number fk"><td><code class="fn">pg_order_id</code></td><td><span class="type t-num">number (int)</span></td><td><span class="badge badge-req">REQ</span></td><td>minimum: 1</td><td><span class="badge badge-fk">FK lógica → tb_orders."ID"</span></td><td>Orden en PostgreSQL.</td></tr>
+      <tr class="row" data-search="col_shipment_tracking pg_user_id number fk"><td><code class="fn">pg_user_id</code></td><td><span class="type t-num">number (int)</span></td><td><span class="badge badge-req">REQ</span></td><td>minimum: 1</td><td><span class="badge badge-fk">FK lógica → tb_users."ID"</span></td><td>Usuario dueño en PostgreSQL.</td></tr>
+      <tr class="row" data-search="col_shipment_tracking status enum"><td><code class="fn">status</code></td><td><span class="type t-enum">enum</span></td><td><span class="badge badge-req">REQ</span></td><td>PENDING | IN_TRANSIT | DELIVERED | CANCELLED</td><td><span class="muted">—</span></td><td>Estado del envío.</td></tr>
+      <tr class="row" data-search="col_shipment_tracking carrier string"><td><code class="fn">carrier</code></td><td><span class="type t-str">string</span></td><td><span class="badge badge-req">REQ</span></td><td>—</td><td><span class="muted">—</span></td><td>Paquetería (ej. DHL_EXPRESS, ESTAFETA_NEXTDAY).</td></tr>
+      <tr class="row" data-search="col_shipment_tracking updated_at date"><td><code class="fn">updated_at</code></td><td><span class="type t-date">date</span></td><td><span class="badge badge-opt">OPT</span></td><td>ISODate</td><td><span class="muted">—</span></td><td>Última actualización del tracking.</td></tr>
+      <tr class="row" data-search="col_shipment_tracking audit_marker string"><td><code class="fn">audit_marker</code></td><td><span class="type t-str">string</span></td><td><span class="badge badge-opt">OPT</span></td><td>—</td><td><span class="muted">—</span></td><td>Marca de auditoría/prueba.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <!-- col_logs -->
+  <section class="card coll" data-coll="col_logs">
+    <div class="card-h">
+      <div>
+        <h2>col_logs</h2>
+        <p class="desc">Bitácora de auditoría NoSQL. Registra operaciones de la API (CRUD, simulaciones, accesos) con contexto, usuario, rol e IP para trazabilidad forense.</p>
+      </div>
+      <div class="pills"><span class="pill">11 campos de negocio</span><span class="pill pill-green">$jsonSchema strict</span></div>
+    </div>
+    <div class="meta-line"><strong>Requeridos:</strong> timestamp, operacion, usuario, rol, ip, coleccion, documento, descripcion, estado · <strong>additionalProperties:</strong> false · <strong>Índice:</strong> <code>{ timestamp: -1 }</code></div>
+    <div class="table-wrap"><table><thead><tr><th>Campo</th><th>Tipo BSON</th><th>Req.</th><th>Regla / Validación</th><th>Referencia cruzada</th><th>Descripción</th></tr></thead><tbody>
+      <tr class="row" data-search="col_logs _id objectid"><td><code class="fn">_id</code></td><td><span class="type t-obj">objectId</span></td><td><span class="badge badge-opt">AUTO</span></td><td>Generado por MongoDB</td><td><span class="muted">—</span></td><td>Identificador único del log.</td></tr>
+      <tr class="row" data-search="col_logs timestamp date"><td><code class="fn">timestamp</code></td><td><span class="type t-date">date</span></td><td><span class="badge badge-req">REQ</span></td><td>ISODate</td><td><span class="muted">—</span></td><td>Fecha/hora del evento.</td></tr>
+      <tr class="row" data-search="col_logs operacion enum crud"><td><code class="fn">operacion</code></td><td><span class="type t-enum">enum</span></td><td><span class="badge badge-req">REQ</span></td><td>CREATE | READ | UPDATE | DELETE</td><td><span class="muted">—</span></td><td>Tipo de operación.</td></tr>
+      <tr class="row" data-search="col_logs usuario string"><td><code class="fn">usuario</code></td><td><span class="type t-str">string</span></td><td><span class="badge badge-req">REQ</span></td><td>—</td><td><span class="muted">—</span></td><td>Email/identidad del actor.</td></tr>
+      <tr class="row" data-search="col_logs rol string rbac"><td><code class="fn">rol</code></td><td><span class="type t-str">string</span></td><td><span class="badge badge-req">REQ</span></td><td>admin/vendedor/comprador/soporte/logistica/auditor/invitado</td><td><span class="muted">—</span></td><td>Rol RBAC del actor.</td></tr>
+      <tr class="row" data-search="col_logs ip string"><td><code class="fn">ip</code></td><td><span class="type t-str">string</span></td><td><span class="badge badge-req">REQ</span></td><td>—</td><td><span class="muted">—</span></td><td>IP origen de la petición.</td></tr>
+      <tr class="row" data-search="col_logs coleccion string"><td><code class="fn">coleccion</code></td><td><span class="type t-str">string</span></td><td><span class="badge badge-req">REQ</span></td><td>—</td><td><span class="muted">—</span></td><td>Colección/entidad afectada.</td></tr>
+      <tr class="row" data-search="col_logs documento string"><td><code class="fn">documento</code></td><td><span class="type t-str">string</span></td><td><span class="badge badge-req">REQ</span></td><td>—</td><td><span class="muted">—</span></td><td>ID del documento/registro afectado.</td></tr>
+      <tr class="row" data-search="col_logs descripcion string"><td><code class="fn">descripcion</code></td><td><span class="type t-str">string</span></td><td><span class="badge badge-req">REQ</span></td><td>—</td><td><span class="muted">—</span></td><td>Detalle legible de la acción.</td></tr>
+      <tr class="row" data-search="col_logs estado enum"><td><code class="fn">estado</code></td><td><span class="type t-enum">enum</span></td><td><span class="badge badge-req">REQ</span></td><td>SUCCESS | DENIED</td><td><span class="muted">—</span></td><td>Resultado de la operación.</td></tr>
+      <tr class="row" data-search="col_logs datos_anteriores object"><td><code class="fn">datos_anteriores</code></td><td><span class="type t-any">any/object</span></td><td><span class="badge badge-opt">OPT</span></td><td>Sin esquema fijo (snapshot)</td><td><span class="muted">—</span></td><td>Estado previo (para UPDATE/DELETE).</td></tr>
+      <tr class="row" data-search="col_logs datos_posteriores object"><td><code class="fn">datos_posteriores</code></td><td><span class="type t-any">any/object</span></td><td><span class="badge badge-opt">OPT</span></td><td>Sin esquema fijo (snapshot)</td><td><span class="muted">—</span></td><td>Estado posterior (para CREATE/UPDATE).</td></tr>
+      <tr class="row" data-search="col_logs contexto string"><td><code class="fn">contexto</code></td><td><span class="type t-str">string</span></td><td><span class="badge badge-opt">OPT</span></td><td>—</td><td><span class="muted">—</span></td><td>Contexto de origen (ej. SIMULATE_TRAFFIC_ENDPOINT).</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><div><h2>Índices y referencias cruzadas (PG ↔ Mongo)</h2><p class="desc">Resumen de índices reales definidos en <code>mongodb/04_indexes.js</code> y llaves lógicas hacia PostgreSQL.</p></div></div>
+    <div class="grid-2">
+      <div class="mini">
+        <h3>Índices MongoDB</h3>
+        <ul>
+          <li><code>col_users_adress</code> → <code>{ pg_user_id: 1 }</code> (búsqueda por usuario)</li>
+          <li><code>col_products_reviews</code> → <code>{ pg_product_id: 1, rating: -1 }</code> (reviews por producto, mejor rating primero)</li>
+          <li><code>col_shipment_tracking</code> → <code>{ tracking_code: 1 }</code> <strong>UNIQUE</strong> (guía única)</li>
+          <li><code>col_shipment_tracking</code> → <code>{ status: 1 }</code> (filtro por estado logístico)</li>
+          <li><code>col_logs</code> → <code>{ timestamp: -1 }</code> (bitácora reciente primero)</li>
+        </ul>
+      </div>
+      <div class="mini">
+        <h3>Llaves de referencia cruzada (lógicas)</h3>
+        <ul>
+          <li><code>pg_user_id</code> → <code>tb_users."ID"</code> (PostgreSQL) · usada en: col_users_adress, col_products_reviews, col_shipment_tracking</li>
+          <li><code>pg_product_id</code> → <code>tb_products."ID"</code> (PostgreSQL) · usada en: col_products_reviews</li>
+          <li><code>pg_order_id</code> → <code>tb_orders."ID"</code> (PostgreSQL) · usada en: col_shipment_tracking</li>
+          <li>Integridad garantizada a nivel de <strong>API/servicio</strong> (MongoDB no aplica FK nativas); validación de forma con <code>$jsonSchema</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="footer">
+  <div class="footer-card">
+    <strong>Notas de fidelidad al despliegue real (MongoDB pivot_db):</strong>
+    <div class="note">
+      <ul style="margin:0;padding-left:18px">
+        <li>Las 4 colecciones usan validador <code>$jsonSchema</code> con <code>validationLevel: "strict"</code> y <code>validationAction: "error"</code> (ver <code>mongodb/02_collections_schemas.js</code>).</li>
+        <li>La colección se llama <code>col_users_adress</code> (nombre real desplegado) y la BD es <code>pivot_db</code>.</li>
+        <li>Los campos <code>pg_user_id</code>, <code>pg_product_id</code>, <code>pg_order_id</code> son la llave de integración con PostgreSQL <code>db_test_7b</code> (API híbrida / Product-360 / User-360 / Checkout).</li>
+      </ul>
+    </div>
+    <p style="margin:10px 0 0">Generado para Archify+ · PIVOT · Unidad 3 (Arquitectura Híbrida PostgreSQL + MongoDB) · 2026.</p>
+  </div>
+</div>
+
+<script>
+function applyFilter(){
+  const q=(document.getElementById('q').value||'').toLowerCase().trim();
+  const rows=document.querySelectorAll('.row'); let visible=0;
+  rows.forEach(r=>{const hay=r.getAttribute('data-search')||''; const show=!q||hay.indexOf(q)!==-1; r.classList.toggle('hidden',!show); if(show) visible++;});
+  document.querySelectorAll('.coll').forEach(c=>{c.classList.toggle('hidden', c.querySelectorAll('.row:not(.hidden)').length===0);});
+  document.getElementById('visibleCount').textContent=visible;
+}
+</script>
+</body>
+</html>

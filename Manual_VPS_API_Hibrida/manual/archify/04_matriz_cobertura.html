@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archify+ | Matriz de Cobertura API - Híbrida</title>
+<style>
+:root{--navy:#1B365D;--slate:#2C5282;--bg:#F4F7FB;--card:#FFF;--line:#D9E3EF;--ink:#1F2D3D;--muted:#6B7C8F}
+*{box-sizing:border-box}body{margin:0;font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+.topbar{background:linear-gradient(135deg,var(--navy),#10243f 60%,var(--slate));color:#fff;padding:28px;position:sticky;top:0;z-index:50;box-shadow:0 4px 18px rgba(16,36,63,.22)}
+.topbar-inner{max-width:1600px;margin:0 auto}.kicker{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;opacity:.85;margin-bottom:6px}
+h1{margin:0;font-size:28px}.sub{margin:8px 0 0;opacity:.92;font-size:14px;max-width:1000px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:6px 10px;border-radius:999px;font-size:12px}
+.toolbar{max-width:1600px;margin:18px auto 0;padding:0 20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.search{flex:1 1 340px;position:relative}.search input{width:100%;padding:13px 14px 13px 42px;border:1px solid #C9D8E8;border-radius:10px;font-size:14px}
+.search input:focus{outline:none;border-color:#3A6EA5;box-shadow:0 0 0 3px rgba(58,110,165,.12)}.sicon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.filters{display:flex;gap:8px;flex-wrap:wrap}.fbtn{padding:9px 12px;border-radius:8px;border:1px solid #C9D8E8;background:#fff;color:var(--slate);font-size:12px;font-weight:600;cursor:pointer}
+.fbtn.active,.fbtn:hover{background:#EDF4FB;border-color:#9FC0E2}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--muted)}.stat strong{color:var(--navy);font-size:16px;margin-right:4px}
+main{max-width:1600px;margin:18px auto 40px;padding:0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 8px rgba(27,54,93,.05);overflow:hidden}
+.card-h{padding:18px 20px;border-bottom:1px solid #EDF2F7}.card-h h2{margin:0;color:var(--navy);font-size:20px}.card-h p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.wrap{overflow:auto}table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:1200px}
+thead th{position:sticky;top:72px;background:#F0F5FA;color:var(--navy);text-align:left;padding:11px 10px;font-size:11px;letter-spacing:.3px;text-transform:uppercase;border-bottom:2px solid #C9D8E8;z-index:5}
+td{padding:10px 10px;border-bottom:1px solid #EDF2F7;vertical-align:top}tbody tr:hover{background:#F8FBFE}
+.res{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#163B63;background:#F2F6FA;padding:2px 5px;border-radius:4px}
+.ep{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#2C5282;word-break:break-word}
+.motor{display:inline-block;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:700}.motor-pg{background:#EAF2FB;color:#1F5C99;border:1px solid #CFE2F7}.motor-mg{background:#ECF8F1;color:#276749;border:1px solid #CBE8D6}
+.op{display:inline-block;padding:2px 7px;border-radius:6px;font-size:10px;font-weight:800;margin:1px 2px 1px 0}
+.role{display:inline-block;padding:2px 7px;border-radius:6px;font-size:10px;font-weight:600;background:#F3F6FA;color:#44576B;border:1px solid #DEE7F1;margin:1px 2px 1px 0}
+.role-public{background:#FFF8E8;color:#9A6700;border-color:#F2DDA6}.role-sys{background:#F5F0FF;color:#6B46C1;border-color:#DDD0F7}.role-auth{background:#EEF7FF;color:#2B6CB0;border-color:#D3E5F8}
+.muted{color:#94A3B3}.hidden{display:none !important}
+.legend{padding:12px 20px;background:#FAFCFE;border-bottom:1px solid #EDF2F7;font-size:12px;color:#55697D;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.footer{max-width:1600px;margin:0 auto 30px;padding:0 20px;color:var(--muted);font-size:12px}.footer-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.note{margin-top:10px;padding:12px 14px;background:#F7FAFD;border-left:4px solid var(--slate);border-radius:0 8px 8px 0;color:#4F6275}
+@media(max-width:900px){.topbar{padding:20px 16px}h1{font-size:22px}.toolbar,main,.footer{padding-left:14px;padding-right:14px}thead th{top:118px}}
+@media print{body{background:#fff}.topbar{position:static;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}.toolbar{display:none !important}.card{box-shadow:none;border:1px solid #999}thead th{position:static}.wrap{overflow:visible}table{min-width:0;font-size:9px}td,th{padding:4px 5px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <div class="kicker">Archify+ · Unidad 3 · Fase B</div>
+  <h1>Matriz de Cobertura · API Híbrida</h1>
+  <p class="sub">Trazabilidad entre los recursos de datos (25 tablas SQL + 3 vistas + 4 colecciones NoSQL) y los endpoints reales desplegados en <strong>http://5.183.9.45:40039</strong>. Incluye operación permitida (C/R/U/D) y roles RBAC autorizados.</p>
+  <div class="chips">
+    <span class="chip">Base: /api</span><span class="chip">Auth: JWT Bearer</span><span class="chip">/api/auth/*</span><span class="chip">/api/sql/*</span><span class="chip">/api/nosql/*</span><span class="chip">/api/hybrid/*</span>
+  </div>
+</div></header>
+
+<div class="toolbar">
+  <div class="search"><span class="sicon">⌕</span><input id="q" type="search" placeholder="Filtrar por tabla, colección, endpoint, rol u operación..." oninput="applyFilter()" autocomplete="off"></div>
+  <div class="filters">
+    <button class="fbtn active" data-filter="all" onclick="setFilter('all',this)">Todos</button>
+    <button class="fbtn" data-filter="PostgreSQL" onclick="setFilter('PostgreSQL',this)">PostgreSQL</button>
+    <button class="fbtn" data-filter="MongoDB" onclick="setFilter('MongoDB',this)">MongoDB</button>
+    <button class="fbtn" data-filter="endpoint" onclick="setFilter('endpoint',this)">Con endpoint</button>
+    <button class="fbtn" data-filter="noendpoint" onclick="setFilter('noendpoint',this)">Sin endpoint dedicado</button>
+  </div>
+  <div class="stat"><strong id="count">62</strong> mapeos visibles</div>
+</div>
+
+<main><div class="card">
+  <div class="card-h"><h2>Mapeo Recurso → Endpoint → Operación → Roles</h2><p>Cada fila representa una relación de cobertura real (código fuente de <code>api/src/routes/*</code>).</p></div>
+  <div class="legend"><span><strong>CRUD:</strong></span><span class="op" style="background:#2F855A1A;color:#2F855A;border:1px solid #2F855A55">C</span> Crear
+  <span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span> Leer
+  <span class="op" style="background:#B7791F1A;color:#B7791F;border:1px solid #B7791F55">U</span> Actualizar
+  <span class="op" style="background:#C530301A;color:#C53030;border:1px solid #C5303055">D</span> Eliminar
+  <span style="margin-left:auto;color:#6B7C8F">Roles RBAC: admin, vendedor, comprador, soporte, logistica, auditor, invitado</span></div>
+  <div class="wrap"><table><thead><tr>
+    <th>Recurso (tabla/colección/vista)</th><th>Tipo</th><th>Motor</th><th>Endpoint real</th><th>Operación</th><th>Roles autorizados</th><th>Notas de trazabilidad</th>
+  </tr></thead><tbody id="tbody"><tr class="row" data-search="tb_users tabla postgresql /api/auth/register c público (registro) alta de usuario; guarda hash y rol.">
+<td><code class="res">tb_users</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/auth/register</code></td>
+<td><span class="op" style="background:#2F855A1A;color:#2F855A;border:1px solid #2F855A55">C</span></td>
+<td><span class="role role-public">Público</span></td>
+<td>Alta de usuario; guarda hash y rol.</td>
+</tr><tr class="row" data-search="tb_users tabla postgresql /api/auth/login r/u público (auth) valida credenciales; actualiza last_login.">
+<td><code class="res">tb_users</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/auth/login</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span> <span class="op" style="background:#B7791F1A;color:#B7791F;border:1px solid #B7791F55">U</span></td>
+<td><span class="role role-public">Público</span></td>
+<td>Valida credenciales; actualiza last_login.</td>
+</tr><tr class="row" data-search="tb_users tabla postgresql /api/auth/demo-token r público (demo) lee usuario base para emitir jwt de prueba por rol.">
+<td><code class="res">tb_users</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/auth/demo-token</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role role-public">Público</span></td>
+<td>Lee usuario base para emitir JWT de prueba por rol.</td>
+</tr><tr class="row" data-search="tb_users tabla postgresql /api/sql/stats r auth (cualquier rol válido) conteo total de usuarios.">
+<td><code class="res">tb_users</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/sql/stats</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role role-auth">Auth (cualquier rol)</span></td>
+<td>Conteo total de usuarios.</td>
+</tr><tr class="row" data-search="tb_users tabla postgresql /api/hybrid/simulate-traffic r admin muestreo aleatorio de usuarios para simulación.">
+<td><code class="res">tb_users</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/hybrid/simulate-traffic</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role">admin</span></td>
+<td>Muestreo aleatorio de usuarios para simulación.</td>
+</tr><tr class="row" data-search="tb_users tabla postgresql /api/hybrid/checkout r(ref) admin, comprador buyer_id tomado del jwt para crear orden.">
+<td><code class="res">tb_users</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/hybrid/checkout</code></td>
+<td><span class="op" style="background:#4A55681A;color:#4A5568;border:1px solid #4A556855">R(ref)</span></td>
+<td><span class="role">admin</span> <span class="role">comprador</span></td>
+<td>buyer_ID tomado del JWT para crear orden.</td>
+</tr><tr class="row" data-search="tb_products tabla postgresql /api/sql/products (get) r auth (cualquier rol válido) listado paginado de catálogo.">
+<td><code class="res">tb_products</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/sql/products (GET)</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role role-auth">Auth (cualquier rol)</span></td>
+<td>Listado paginado de catálogo.</td>
+</tr><tr class="row" data-search="tb_products tabla postgresql /api/sql/products (post) c admin, vendedor crea producto; audita en col_logs/tb_logs vía api.">
+<td><code class="res">tb_products</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/sql/products (POST)</code></td>
+<td><span class="op" style="background:#2F855A1A;color:#2F855A;border:1px solid #2F855A55">C</span></td>
+<td><span class="role">admin</span> <span class="role">vendedor</span></td>
+<td>Crea producto; audita en col_logs/tb_logs vía API.</td>
+</tr><tr class="row" data-search="tb_products tabla postgresql /api/sql/products/:id (put) u admin, vendedor actualiza producto; audita antes/después.">
+<td><code class="res">tb_products</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/sql/products/:id (PUT)</code></td>
+<td><span class="op" style="background:#B7791F1A;color:#B7791F;border:1px solid #B7791F55">U</span></td>
+<td><span class="role">admin</span> <span class="role">vendedor</span></td>
+<td>Actualiza producto; audita antes/después.</td>
+</tr><tr class="row" data-search="tb_products tabla postgresql /api/sql/products/:id (delete) d admin elimina producto; audita.">
+<td><code class="res">tb_products</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/sql/products/:id (DELETE)</code></td>
+<td><span class="op" style="background:#C530301A;color:#C53030;border:1px solid #C5303055">D</span></td>
+<td><span class="role">admin</span></td>
+<td>Elimina producto; audita.</td>
+</tr><tr class="row" data-search="tb_products tabla postgresql /api/sql/stats r auth conteo total de productos.">
+<td><code class="res">tb_products</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/sql/stats</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role role-auth">Auth (cualquier rol)</span></td>
+<td>Conteo total de productos.</td>
+</tr><tr class="row" data-search="tb_products tabla postgresql /api/hybrid/checkout r/u admin, comprador valida stock (for update) y descuenta inventario.">
+<td><code class="res">tb_products</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/hybrid/checkout</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span> <span class="op" style="background:#B7791F1A;color:#B7791F;border:1px solid #B7791F55">U</span></td>
+<td><span class="role">admin</span> <span class="role">comprador</span></td>
+<td>Valida stock (FOR UPDATE) y descuenta inventario.</td>
+</tr><tr class="row" data-search="tb_products tabla postgresql /api/hybrid/simulate-traffic r admin muestreo aleatorio de productos.">
+<td><code class="res">tb_products</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/hybrid/simulate-traffic</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role">admin</span></td>
+<td>Muestreo aleatorio de productos.</td>
+</tr><tr class="row" data-search="tb_orders tabla postgresql /api/sql/orders (get) r admin, comprador, vendedor, soporte, logistica, auditor lectura vía vista vw_resumen_ordenes.">
+<td><code class="res">tb_orders</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/sql/orders (GET)</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role">admin</span> <span class="role">comprador</span> <span class="role">vendedor</span> <span class="role">soporte</span> <span class="role">logistica</span> <span class="role">auditor</span></td>
+<td>Lectura vía vista vw_resumen_ordenes.</td>
+</tr><tr class="row" data-search="tb_orders tabla postgresql /api/sql/stats r auth conteo total de órdenes.">
+<td><code class="res">tb_orders</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/sql/stats</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role role-auth">Auth (cualquier rol)</span></td>
+<td>Conteo total de órdenes.</td>
+</tr><tr class="row" data-search="tb_orders tabla postgresql /api/hybrid/checkout c admin, comprador crea orden transaccional (begin/commit).">
+<td><code class="res">tb_orders</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/hybrid/checkout</code></td>
+<td><span class="op" style="background:#2F855A1A;color:#2F855A;border:1px solid #2F855A55">C</span></td>
+<td><span class="role">admin</span> <span class="role">comprador</span></td>
+<td>Crea orden transaccional (BEGIN/COMMIT).</td>
+</tr><tr class="row" data-search="tbd_order_items tabla postgresql /api/sql/stats r auth conteo total de ítems de orden.">
+<td><code class="res">tbd_order_items</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/sql/stats</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role role-auth">Auth (cualquier rol)</span></td>
+<td>Conteo total de ítems de orden.</td>
+</tr><tr class="row" data-search="tbd_order_items tabla postgresql /api/hybrid/checkout c admin, comprador inserta detalle de la orden híbrida.">
+<td><code class="res">tbd_order_items</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/hybrid/checkout</code></td>
+<td><span class="op" style="background:#2F855A1A;color:#2F855A;border:1px solid #2F855A55">C</span></td>
+<td><span class="role">admin</span> <span class="role">comprador</span></td>
+<td>Inserta detalle de la orden híbrida.</td>
+</tr><tr class="row" data-search="tb_logs tabla postgresql /api/sql/logs (get) r admin, auditor, soporte consulta bitácora sql.">
+<td><code class="res">tb_logs</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/sql/logs (GET)</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role">admin</span> <span class="role">auditor</span> <span class="role">soporte</span></td>
+<td>Consulta bitácora SQL.</td>
+</tr><tr class="row" data-search="tb_logs tabla postgresql /api/sql/stats r auth conteo total de logs sql.">
+<td><code class="res">tb_logs</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/sql/stats</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role role-auth">Auth (cualquier rol)</span></td>
+<td>Conteo total de logs SQL.</td>
+</tr><tr class="row" data-search="tb_logs tabla postgresql /api/hybrid/simulate-traffic c admin inserta registro resumen de simulación.">
+<td><code class="res">tb_logs</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/hybrid/simulate-traffic</code></td>
+<td><span class="op" style="background:#2F855A1A;color:#2F855A;border:1px solid #2F855A55">C</span></td>
+<td><span class="role">admin</span></td>
+<td>Inserta registro resumen de simulación.</td>
+</tr><tr class="row" data-search="tb_logs tabla postgresql (trigger fn_audit_sql_changes) c sistema (trigger) auditoría automática en insert/update/delete de tb_products, tb_orders, tb_users.">
+<td><code class="res">tb_logs</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(trigger fn_audit_sql_changes)</code></td>
+<td><span class="op" style="background:#2F855A1A;color:#2F855A;border:1px solid #2F855A55">C</span></td>
+<td><span class="role role-sys">Sistema</span></td>
+<td>Auditoría automática en INSERT/UPDATE/DELETE de tb_products, tb_orders, tb_users.</td>
+</tr><tr class="row" data-search="tb_user_addresses tabla postgresql /api/hybrid/checkout r admin, comprador selecciona dirección para la orden (fallback).">
+<td><code class="res">tb_user_addresses</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/hybrid/checkout</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role">admin</span> <span class="role">comprador</span></td>
+<td>Selecciona dirección para la orden (fallback).</td>
+</tr><tr class="row" data-search="tb_user_addresses tabla postgresql (sin endpoint dedicado) — — soporte de integridad/modelo (fk de tb_orders). cubierta por modelo y datos semilla.">
+<td><code class="res">tb_user_addresses</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Soporte de integridad/modelo (FK de tb_orders). Cubierta por modelo y datos semilla.</td>
+</tr><tr class="row" data-search="tb_people tabla postgresql (sin endpoint dedicado) — — datos personales extendidos (1:1 con tb_users). integridad por fk.">
+<td><code class="res">tb_people</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Datos personales extendidos (1:1 con tb_users). Integridad por FK.</td>
+</tr><tr class="row" data-search="tbd_address_components tabla postgresql (sin endpoint dedicado) — — normalización de dirección; integridad referencial.">
+<td><code class="res">tbd_address_components</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Normalización de dirección; integridad referencial.</td>
+</tr><tr class="row" data-search="tbc_categories tabla postgresql (sin endpoint dedicado) — — catálogo base; referenciada por tbd_products_categories y vista vw_catalogo_productos.">
+<td><code class="res">tbc_categories</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Catálogo base; referenciada por tbd_products_categories y vista vw_catalogo_productos.</td>
+</tr><tr class="row" data-search="tbd_products_categories tabla postgresql (sin endpoint dedicado) — — relación n:m producto-categoría; usada por vw_catalogo_productos.">
+<td><code class="res">tbd_products_categories</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Relación N:M producto-categoría; usada por vw_catalogo_productos.</td>
+</tr><tr class="row" data-search="tbd_products_users_providers tabla postgresql (sin endpoint dedicado) — — relación producto-proveedor; fk usada por carrito/ítems de orden.">
+<td><code class="res">tbd_products_users_providers</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Relación producto-proveedor; FK usada por carrito/ítems de orden.</td>
+</tr><tr class="row" data-search="tbd_users_wishlist_products tabla postgresql (sin endpoint dedicado) — — wishlist n:m; integridad referencial.">
+<td><code class="res">tbd_users_wishlist_products</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Wishlist N:M; integridad referencial.</td>
+</tr><tr class="row" data-search="tb_carts tabla postgresql (sin endpoint dedicado) — — carrito por usuario; integridad referencial.">
+<td><code class="res">tb_carts</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Carrito por usuario; integridad referencial.</td>
+</tr><tr class="row" data-search="tbd_cart_items tabla postgresql (sin endpoint dedicado) — — ítems de carrito; integridad referencial.">
+<td><code class="res">tbd_cart_items</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Ítems de carrito; integridad referencial.</td>
+</tr><tr class="row" data-search="tbc_payment_methods_types tabla postgresql (sin endpoint dedicado) — — catálogo de tipos de pago; fk de métodos.">
+<td><code class="res">tbc_payment_methods_types</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Catálogo de tipos de pago; FK de métodos.</td>
+</tr><tr class="row" data-search="tb_payment_methods tabla postgresql (sin endpoint dedicado) — — métodos de pago; integridad referencial.">
+<td><code class="res">tb_payment_methods</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Métodos de pago; integridad referencial.</td>
+</tr><tr class="row" data-search="tbd_user_payment_methods tabla postgresql (sin endpoint dedicado) — — métodos tokenizados por usuario; integridad referencial.">
+<td><code class="res">tbd_user_payment_methods</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Métodos tokenizados por usuario; integridad referencial.</td>
+</tr><tr class="row" data-search="tb_payments tabla postgresql (sin endpoint dedicado) — — pagos de orden; integridad referencial.">
+<td><code class="res">tb_payments</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Pagos de orden; integridad referencial.</td>
+</tr><tr class="row" data-search="tb_payment_transaction tabla postgresql (sin endpoint dedicado) — — transacciones de pasarela (json); integridad referencial.">
+<td><code class="res">tb_payment_transaction</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Transacciones de pasarela (JSON); integridad referencial.</td>
+</tr><tr class="row" data-search="tb_shipments tabla postgresql (sin endpoint dedicado) — — envíos sql; complementado por col_shipment_tracking en mongo.">
+<td><code class="res">tb_shipments</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Envíos SQL; complementado por col_shipment_tracking en Mongo.</td>
+</tr><tr class="row" data-search="tb_order_cancellations tabla postgresql (sin endpoint dedicado) — — cancelaciones; integridad referencial.">
+<td><code class="res">tb_order_cancellations</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Cancelaciones; integridad referencial.</td>
+</tr><tr class="row" data-search="tbd_cancellation_items tabla postgresql (sin endpoint dedicado) — — ítems cancelados; integridad referencial.">
+<td><code class="res">tbd_cancellation_items</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Ítems cancelados; integridad referencial.</td>
+</tr><tr class="row" data-search="tb_returns tabla postgresql (sin endpoint dedicado) — — devoluciones; integridad referencial.">
+<td><code class="res">tb_returns</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Devoluciones; integridad referencial.</td>
+</tr><tr class="row" data-search="tbd_return_items tabla postgresql (sin endpoint dedicado) — — ítems devueltos; integridad referencial.">
+<td><code class="res">tbd_return_items</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Ítems devueltos; integridad referencial.</td>
+</tr><tr class="row" data-search="tb_refunds tabla postgresql (sin endpoint dedicado) — — reembolsos; integridad referencial.">
+<td><code class="res">tb_refunds</code></td>
+<td>Tabla</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">(sin endpoint dedicado)</code></td>
+<td><span class="muted">—</span></td>
+<td><span class="muted">—</span></td>
+<td>Reembolsos; integridad referencial.</td>
+</tr><tr class="row" data-search="vw_usuarios_publicos vista postgresql /api/hybrid/user-360/:id r admin, soporte, auditor, comprador perfil público de usuario (sin password).">
+<td><code class="res">vw_usuarios_publicos</code></td>
+<td>Vista</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/hybrid/user-360/:id</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role">admin</span> <span class="role">soporte</span> <span class="role">auditor</span> <span class="role">comprador</span></td>
+<td>Perfil público de usuario (sin password).</td>
+</tr><tr class="row" data-search="vw_catalogo_productos vista postgresql /api/hybrid/product-360/:id r auth (cualquier rol válido) ficha de producto con categorías agregadas.">
+<td><code class="res">vw_catalogo_productos</code></td>
+<td>Vista</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/hybrid/product-360/:id</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role role-auth">Auth (cualquier rol)</span></td>
+<td>Ficha de producto con categorías agregadas.</td>
+</tr><tr class="row" data-search="vw_resumen_ordenes vista postgresql /api/sql/orders (get) r admin, comprador, vendedor, soporte, logistica, auditor resumen de órdenes con comprador e ítems.">
+<td><code class="res">vw_resumen_ordenes</code></td>
+<td>Vista</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/sql/orders (GET)</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role">admin</span> <span class="role">comprador</span> <span class="role">vendedor</span> <span class="role">soporte</span> <span class="role">logistica</span> <span class="role">auditor</span></td>
+<td>Resumen de órdenes con comprador e ítems.</td>
+</tr><tr class="row" data-search="vw_resumen_ordenes vista postgresql /api/hybrid/user-360/:id r admin, soporte, auditor, comprador órdenes recientes del usuario.">
+<td><code class="res">vw_resumen_ordenes</code></td>
+<td>Vista</td>
+<td><span class="motor motor-pg">PostgreSQL</span></td>
+<td><code class="ep">/api/hybrid/user-360/:id</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role">admin</span> <span class="role">soporte</span> <span class="role">auditor</span> <span class="role">comprador</span></td>
+<td>Órdenes recientes del usuario.</td>
+</tr><tr class="row" data-search="col_users_adress colección mongodb /api/hybrid/user-360/:id r admin, soporte, auditor, comprador direcciones nosql del usuario (por pg_user_id).">
+<td><code class="res">col_users_adress</code></td>
+<td>Colección</td>
+<td><span class="motor motor-mg">MongoDB</span></td>
+<td><code class="ep">/api/hybrid/user-360/:id</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role">admin</span> <span class="role">soporte</span> <span class="role">auditor</span> <span class="role">comprador</span></td>
+<td>Direcciones NoSQL del usuario (por pg_user_id).</td>
+</tr><tr class="row" data-search="col_products_reviews colección mongodb /api/nosql/reviews (get) r auth lista reseñas (filtro opcional por productid).">
+<td><code class="res">col_products_reviews</code></td>
+<td>Colección</td>
+<td><span class="motor motor-mg">MongoDB</span></td>
+<td><code class="ep">/api/nosql/reviews (GET)</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role role-auth">Auth (cualquier rol)</span></td>
+<td>Lista reseñas (filtro opcional por productId).</td>
+</tr><tr class="row" data-search="col_products_reviews colección mongodb /api/nosql/reviews (post) c admin, comprador crea reseña validada por $jsonschema.">
+<td><code class="res">col_products_reviews</code></td>
+<td>Colección</td>
+<td><span class="motor motor-mg">MongoDB</span></td>
+<td><code class="ep">/api/nosql/reviews (POST)</code></td>
+<td><span class="op" style="background:#2F855A1A;color:#2F855A;border:1px solid #2F855A55">C</span></td>
+<td><span class="role">admin</span> <span class="role">comprador</span></td>
+<td>Crea reseña validada por $jsonSchema.</td>
+</tr><tr class="row" data-search="col_products_reviews colección mongodb /api/nosql/reviews/:id (put) u admin, comprador, soporte actualiza rating/comment.">
+<td><code class="res">col_products_reviews</code></td>
+<td>Colección</td>
+<td><span class="motor motor-mg">MongoDB</span></td>
+<td><code class="ep">/api/nosql/reviews/:id (PUT)</code></td>
+<td><span class="op" style="background:#B7791F1A;color:#B7791F;border:1px solid #B7791F55">U</span></td>
+<td><span class="role">admin</span> <span class="role">comprador</span> <span class="role">soporte</span></td>
+<td>Actualiza rating/comment.</td>
+</tr><tr class="row" data-search="col_products_reviews colección mongodb /api/nosql/reviews/:id (delete) d admin, soporte elimina reseña.">
+<td><code class="res">col_products_reviews</code></td>
+<td>Colección</td>
+<td><span class="motor motor-mg">MongoDB</span></td>
+<td><code class="ep">/api/nosql/reviews/:id (DELETE)</code></td>
+<td><span class="op" style="background:#C530301A;color:#C53030;border:1px solid #C5303055">D</span></td>
+<td><span class="role">admin</span> <span class="role">soporte</span></td>
+<td>Elimina reseña.</td>
+</tr><tr class="row" data-search="col_products_reviews colección mongodb /api/hybrid/product-360/:id r auth reseñas + promedio para ficha 360.">
+<td><code class="res">col_products_reviews</code></td>
+<td>Colección</td>
+<td><span class="motor motor-mg">MongoDB</span></td>
+<td><code class="ep">/api/hybrid/product-360/:id</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role role-auth">Auth (cualquier rol)</span></td>
+<td>Reseñas + promedio para ficha 360.</td>
+</tr><tr class="row" data-search="col_products_reviews colección mongodb /api/hybrid/user-360/:id r admin, soporte, auditor, comprador reseñas del usuario.">
+<td><code class="res">col_products_reviews</code></td>
+<td>Colección</td>
+<td><span class="motor motor-mg">MongoDB</span></td>
+<td><code class="ep">/api/hybrid/user-360/:id</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role">admin</span> <span class="role">soporte</span> <span class="role">auditor</span> <span class="role">comprador</span></td>
+<td>Reseñas del usuario.</td>
+</tr><tr class="row" data-search="col_products_reviews colección mongodb /api/hybrid/simulate-traffic c admin inserción masiva de reseñas simuladas.">
+<td><code class="res">col_products_reviews</code></td>
+<td>Colección</td>
+<td><span class="motor motor-mg">MongoDB</span></td>
+<td><code class="ep">/api/hybrid/simulate-traffic</code></td>
+<td><span class="op" style="background:#2F855A1A;color:#2F855A;border:1px solid #2F855A55">C</span></td>
+<td><span class="role">admin</span></td>
+<td>Inserción masiva de reseñas simuladas.</td>
+</tr><tr class="row" data-search="col_shipment_tracking colección mongodb /api/nosql/tracking (get) r auth lista tracking logístico.">
+<td><code class="res">col_shipment_tracking</code></td>
+<td>Colección</td>
+<td><span class="motor motor-mg">MongoDB</span></td>
+<td><code class="ep">/api/nosql/tracking (GET)</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role role-auth">Auth (cualquier rol)</span></td>
+<td>Lista tracking logístico.</td>
+</tr><tr class="row" data-search="col_shipment_tracking colección mongodb /api/nosql/tracking (post) c admin, logistica crea guía de seguimiento.">
+<td><code class="res">col_shipment_tracking</code></td>
+<td>Colección</td>
+<td><span class="motor motor-mg">MongoDB</span></td>
+<td><code class="ep">/api/nosql/tracking (POST)</code></td>
+<td><span class="op" style="background:#2F855A1A;color:#2F855A;border:1px solid #2F855A55">C</span></td>
+<td><span class="role">admin</span> <span class="role">logistica</span></td>
+<td>Crea guía de seguimiento.</td>
+</tr><tr class="row" data-search="col_shipment_tracking colección mongodb /api/hybrid/user-360/:id r admin, soporte, auditor, comprador tracking del usuario.">
+<td><code class="res">col_shipment_tracking</code></td>
+<td>Colección</td>
+<td><span class="motor motor-mg">MongoDB</span></td>
+<td><code class="ep">/api/hybrid/user-360/:id</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role">admin</span> <span class="role">soporte</span> <span class="role">auditor</span> <span class="role">comprador</span></td>
+<td>Tracking del usuario.</td>
+</tr><tr class="row" data-search="col_shipment_tracking colección mongodb /api/hybrid/checkout c admin, comprador crea guía automática en checkout híbrido.">
+<td><code class="res">col_shipment_tracking</code></td>
+<td>Colección</td>
+<td><span class="motor motor-mg">MongoDB</span></td>
+<td><code class="ep">/api/hybrid/checkout</code></td>
+<td><span class="op" style="background:#2F855A1A;color:#2F855A;border:1px solid #2F855A55">C</span></td>
+<td><span class="role">admin</span> <span class="role">comprador</span></td>
+<td>Crea guía automática en checkout híbrido.</td>
+</tr><tr class="row" data-search="col_logs colección mongodb /api/nosql/logs (get) r admin, auditor, soporte consulta bitácora nosql.">
+<td><code class="res">col_logs</code></td>
+<td>Colección</td>
+<td><span class="motor motor-mg">MongoDB</span></td>
+<td><code class="ep">/api/nosql/logs (GET)</code></td>
+<td><span class="op" style="background:#2B6CB01A;color:#2B6CB0;border:1px solid #2B6CB055">R</span></td>
+<td><span class="role">admin</span> <span class="role">auditor</span> <span class="role">soporte</span></td>
+<td>Consulta bitácora NoSQL.</td>
+</tr><tr class="row" data-search="col_logs colección mongodb /api/hybrid/simulate-traffic c admin inserción masiva de logs de simulación.">
+<td><code class="res">col_logs</code></td>
+<td>Colección</td>
+<td><span class="motor motor-mg">MongoDB</span></td>
+<td><code class="ep">/api/hybrid/simulate-traffic</code></td>
+<td><span class="op" style="background:#2F855A1A;color:#2F855A;border:1px solid #2F855A55">C</span></td>
+<td><span class="role">admin</span></td>
+<td>Inserción masiva de logs de simulación.</td>
+</tr><tr class="row" data-search="col_logs colección mongodb (middleware/servicio api) c sistema (api) registrarauditoria() inserta eventos de auth/crud/híbridos.">
+<td><code class="res">col_logs</code></td>
+<td>Colección</td>
+<td><span class="motor motor-mg">MongoDB</span></td>
+<td><code class="ep">(middleware/servicio API)</code></td>
+<td><span class="op" style="background:#2F855A1A;color:#2F855A;border:1px solid #2F855A55">C</span></td>
+<td><span class="role role-sys">Sistema</span></td>
+<td>registrarAuditoria() inserta eventos de auth/CRUD/híbridos.</td>
+</tr></tbody></table></div>
+</div></main>
+
+<div class="footer"><div class="footer-card">
+  <strong>Notas de cobertura:</strong>
+  <div class="note">
+    <ul style="margin:0;padding-left:18px">
+      <li>Los endpoints listados corresponden al código real en <code>api/src/routes/auth.routes.js</code>, <code>sql.routes.js</code>, <code>nosql.routes.js</code> y <code>hybrid.routes.js</code> (montados en <code>/api/auth</code>, <code>/api/sql</code>, <code>/api/nosql</code>, <code>/api/hybrid</code>).</li>
+      <li>Las tablas marcadas como “sin endpoint dedicado” forman parte del esquema real (25 tablas) y se cubren por integridad referencial, datos semilla, triggers o procesos de negocio (p. ej. checkout afecta órdenes/ítems/stock/direcciones).</li>
+      <li>La autenticación es JWT (Bearer). <code>/api/auth/register</code>, <code>/api/auth/login</code> y <code>/api/auth/demo-token</code> son públicos; el resto requiere token válido. La autorización por rol se aplica con middleware <code>authorizeRoles(...)</code>.</li>
+      <li>Toda operación relevante registra auditoría dual: <code>tb_logs</code> (PostgreSQL, también por triggers) y <code>col_logs</code> (MongoDB) mediante <code>registrarAuditoria()</code>.</li>
+    </ul>
+  </div>
+  <p style="margin:10px 0 0">Generado para Archify+ · PIVOT · Unidad 3 · 2026.</p>
+</div></div>
+
+<script>
+let activeFilter='all';
+function setFilter(f,btn){activeFilter=f;document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');applyFilter();}
+function applyFilter(){
+  const q=(document.getElementById('q').value||'').toLowerCase().trim();
+  const rows=document.querySelectorAll('.row'); let n=0;
+  rows.forEach(r=>{
+    const hay=r.getAttribute('data-search')||'';
+    const motor=r.children[2].innerText.trim();
+    const ep=r.children[3].innerText.trim();
+    let show=!q || hay.indexOf(q)!==-1;
+    if(activeFilter==='PostgreSQL') show = show && motor==='PostgreSQL';
+    if(activeFilter==='MongoDB') show = show && motor==='MongoDB';
+    if(activeFilter==='endpoint') show = show && ep.indexOf('sin endpoint')===-1 && ep.indexOf('(trigger')===-1 && ep.indexOf('(middleware')===-1;
+    if(activeFilter==='noendpoint') show = show && (ep.indexOf('sin endpoint')!==-1);
+    r.classList.toggle('hidden',!show); if(show) n++;
+  });
+  document.getElementById('count').textContent=n;
+}
+</script>
+</body></html>

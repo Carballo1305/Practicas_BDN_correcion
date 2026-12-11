@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archify+ | Diagrama MR - db_test_7b</title>
+<style>
+:root{--navy:#1B365D;--slate:#2C5282;--bg:#F4F7FB;--card:#FFF;--line:#D9E3EF;--ink:#1F2D3D;--muted:#6B7C8F}
+*{box-sizing:border-box}body{margin:0;font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+.topbar{background:linear-gradient(135deg,var(--navy),#10243f 60%,var(--slate));color:#fff;padding:28px;position:sticky;top:0;z-index:40;box-shadow:0 4px 18px rgba(16,36,63,.22)}
+.topbar-inner{max-width:1500px;margin:0 auto}.kicker{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;opacity:.85;margin-bottom:6px}
+h1{margin:0;font-size:28px}.sub{margin:8px 0 0;opacity:.92;font-size:14px;max-width:1000px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:6px 10px;border-radius:999px;font-size:12px}
+.toolbar{max-width:1500px;margin:18px auto 0;padding:0 20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.search{flex:1 1 320px;position:relative}.search input{width:100%;padding:13px 14px 13px 42px;border:1px solid #C9D8E8;border-radius:10px;font-size:14px;background:#fff}
+.search input:focus{outline:none;border-color:#3A6EA5;box-shadow:0 0 0 3px rgba(58,110,165,.12)}.sicon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--muted)}.stat strong{color:var(--navy);font-size:16px;margin-right:4px}
+main{max-width:1500px;margin:18px auto 40px;padding:0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 8px rgba(27,54,93,.05);overflow:hidden;margin-bottom:18px}
+.card-h{padding:18px 20px;border-bottom:1px solid #EDF2F7;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.card-h h2{margin:0;color:var(--navy);font-size:20px}.card-h p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.pill{background:#EDF4FB;color:var(--slate);border:1px solid #D5E5F5;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;padding:18px 20px}
+.domain{border:1px solid #DCE8F5;border-radius:12px;overflow:hidden;background:#FBFDFF}
+.domain-h{padding:12px 14px;background:linear-gradient(180deg,#F2F7FC,#EDF4FA);border-bottom:1px solid #DCE8F5;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.domain-h h3{margin:0;font-size:14px;color:var(--navy)}.domain-h .count{font-size:11px;color:var(--muted)}
+.tbl{padding:10px 14px;border-bottom:1px dashed #E6EDF5}.tbl:last-child{border-bottom:none}
+.tbl-name{font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:700;color:#163B63}
+.tbl-cols{margin:6px 0 0;padding:0;list-style:none;font-size:11px;color:#55697D}
+.tbl-cols li{padding:2px 0;display:flex;gap:6px;align-items:flex-start}
+.badge{display:inline-block;padding:1px 6px;border-radius:5px;font-size:9px;font-weight:700;border:1px solid transparent;min-width:28px;text-align:center}
+.pk{color:#8A5A00;background:#FFF8E6;border-color:#F2DDA6}.fk{color:#1F5C99;background:#EBF4FF;border-color:#CFE2F7}.pf{color:#6B46C1;background:#F6F1FF;border-color:#DCCEF9}
+.rel{font-family:ui-monospace,Consolas,monospace;font-size:10px;color:#6B7C8F}
+.legend{padding:14px 20px;background:#FAFCFE;border-bottom:1px solid #EDF2F7;font-size:12px;color:#55697D;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+svg.relmap{width:100%;height:auto;display:block;background:#FBFDFF}
+.map-wrap{padding:16px 20px;overflow:auto}
+.note{margin:0;padding:14px 20px;font-size:13px;color:#4F6275;background:#F7FAFD;border-top:1px solid #EDF2F7}
+.footer{max-width:1500px;margin:0 auto 30px;padding:0 20px;color:var(--muted);font-size:12px}.footer-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.hidden{display:none !important}
+@media(max-width:900px){.topbar{padding:20px 16px}h1{font-size:22px}.toolbar,main,.footer{padding-left:14px;padding-right:14px}}
+@media print{body{background:#fff}.topbar{position:static;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}.toolbar{display:none !important}.card{break-inside:avoid;box-shadow:none;border:1px solid #999}.domain{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <div class="kicker">Archify+ · Unidad 3 · Fase B</div>
+  <h1>Diagrama Modelo Relacional (MR)</h1>
+  <p class="sub">Modelo relacional lógico de <strong>PostgreSQL 16 (db_test_7b)</strong>. Muestra las 25 tablas reales agrupadas por dominio, sus llaves primarias/foráneas y las relaciones que soportan la API híbrida desplegada en <code>5.183.9.45:40039</code>.</p>
+  <div class="chips">
+    <span class="chip">25 tablas</span><span class="chip">3 vistas</span><span class="chip">7 roles RBAC</span><span class="chip">Triggers → tb_logs</span><span class="chip">PostgreSQL 16 · db_test_7b</span>
+  </div>
+</div></header>
+
+<div class="toolbar">
+  <div class="search"><span class="sicon">⌕</span><input id="q" type="search" placeholder="Filtrar por tabla, columna o dominio..." oninput="applyFilter()" autocomplete="off"></div>
+  <div class="stat"><strong id="count">25</strong> tablas visibles</div>
+</div>
+
+<main>
+  <section class="card">
+    <div class="card-h"><div><h2>Vista general de dominios y relaciones</h2><p>Mapa lógico de alto nivel (dominios → tablas principales → relaciones clave). Las FK detalladas se listan en cada dominio.</p></div></div>
+    <div class="map-wrap">
+      <svg class="relmap" viewBox="0 0 1200 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa de dominios relacionales">
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#6B8FB3"/></marker>
+          <style>
+            .box{fill:#fff;stroke:#8FB0D6;stroke-width:1.2;rx:10;ry:10}
+            .box2{fill:#F3F8FD;stroke:#A9C7E3;stroke-width:1;rx:8;ry:8}
+            .t{font-family:'Segoe UI',Inter,sans-serif;fill:#1B365D;font-size:13px;font-weight:700}
+            .s{font-family:'Segoe UI',Inter,sans-serif;fill:#5A6E82;font-size:10px}
+            .line{stroke:#7FA6CA;stroke-width:1.2;fill:none;marker-end:url(#arrow)}
+            .line2{stroke:#A8C3DA;stroke-width:1;fill:none;stroke-dasharray:5 4;marker-end:url(#arrow)}
+            .lbl{font-family:'Segoe UI',Inter,sans-serif;fill:#6B7C8F;font-size:9px}
+          </style>
+        </defs>
+        <!-- Users / Identity -->
+        <rect class="box" x="30" y="40" width="210" height="120"/>
+        <text class="t" x="45" y="65">Identidad</text>
+        <text class="s" x="45" y="84">tb_users ("ID")</text>
+        <text class="s" x="45" y="100">tb_people (user_ID)</text>
+        <text class="s" x="45" y="116">tb_user_addresses (user_ID)</text>
+        <text class="s" x="45" y="132">tbd_address_components</text>
+        <text class="s" x="45" y="148">tbd_user_payment_methods</text>
+
+        <!-- Catalog -->
+        <rect class="box" x="320" y="30" width="230" height="120"/>
+        <text class="t" x="335" y="55">Catálogo</text>
+        <text class="s" x="335" y="74">tb_products ("ID", SKU)</text>
+        <text class="s" x="335" y="90">tbc_categories (id)</text>
+        <text class="s" x="335" y="106">tbd_products_categories (N:M)</text>
+        <text class="s" x="335" y="122">tbd_products_users_providers</text>
+        <text class="s" x="335" y="138">tbd_users_wishlist_products</text>
+
+        <!-- Cart / Orders -->
+        <rect class="box" x="640" y="30" width="230" height="140"/>
+        <text class="t" x="655" y="55">Carrito y Órdenes</text>
+        <text class="s" x="655" y="74">tb_carts (user_ID UQ)</text>
+        <text class="s" x="655" y="90">tbd_cart_items</text>
+        <text class="s" x="655" y="106">tb_orders ("ID", order_number)</text>
+        <text class="s" x="655" y="122">tbd_order_items (subtotal STORED)</text>
+        <text class="s" x="655" y="138">vw_resumen_ordenes (vista)</text>
+        <text class="s" x="655" y="154">vw_catalogo_productos (vista)</text>
+
+        <!-- Payments -->
+        <rect class="box" x="940" y="40" width="230" height="130"/>
+        <text class="t" x="955" y="65">Pagos</text>
+        <text class="s" x="955" y="84">tbc_payment_methods_types</text>
+        <text class="s" x="955" y="100">tb_payment_methods</text>
+        <text class="s" x="955" y="116">tb_payments</text>
+        <text class="s" x="955" y="132">tb_payment_transaction (JSON)</text>
+        <text class="s" x="955" y="150">tb_refunds</text>
+
+        <!-- Post-sale -->
+        <rect class="box" x="640" y="250" width="250" height="150"/>
+        <text class="t" x="655" y="275">Postventa / Logística</text>
+        <text class="s" x="655" y="294">tb_shipments</text>
+        <text class="s" x="655" y="310">tb_order_cancellations</text>
+        <text class="s" x="655" y="326">tbd_cancellation_items</text>
+        <text class="s" x="655" y="342">tb_returns</text>
+        <text class="s" x="655" y="358">tbd_return_items</text>
+        <text class="s" x="655" y="378">(+ col_shipment_tracking en Mongo)</text>
+
+        <!-- Audit -->
+        <rect class="box" x="320" y="290" width="230" height="110"/>
+        <text class="t" x="335" y="315">Auditoría</text>
+        <text class="s" x="335" y="334">tb_logs (id)</text>
+        <text class="s" x="335" y="350">fn_audit_sql_changes()</text>
+        <text class="s" x="335" y="366">trg_audit_* (products/orders/users)</text>
+        <text class="s" x="335" y="386">+ col_logs (MongoDB)</text>
+
+        <!-- API / Auth -->
+        <rect class="box2" x="30" y="290" width="210" height="110"/>
+        <text class="t" x="45" y="315">API / Seguridad</text>
+        <text class="s" x="45" y="334">JWT Bearer (auth.routes)</text>
+        <text class="s" x="45" y="350">7 roles RBAC</text>
+        <text class="s" x="45" y="366">/api/sql /nosql /hybrid</text>
+        <text class="s" x="45" y="386">Swagger /api/docs</text>
+
+        <!-- Lines -->
+        <path class="line" d="M240,100 L320,90" /><text class="lbl" x="255" y="86">user_ID</text>
+        <path class="line" d="M550,90 L640,90" /><text class="lbl" x="565" y="82">product/provider</text>
+        <path class="line" d="M240,120 L640,120" /><text class="lbl" x="420" y="132">buyer_ID / address_ID</text>
+        <path class="line" d="M870,110 L940,110" /><text class="lbl" x="882" y="102">order_ID</text>
+        <path class="line" d="M755,170 L755,250" /><text class="lbl" x="760" y="215">order_ID</text>
+        <path class="line" d="M435,150 L435,290" /><text class="lbl" x="440" y="225">triggers / logs</text>
+        <path class="line2" d="M240,330 L320,330" /><text class="lbl" x="252" y="322">auth/audit</text>
+        <path class="line2" d="M550,340 L640,340" /><text class="lbl" x="560" y="332">eventos</text>
+      </svg>
+    </div>
+    <p class="note"><strong>Lectura:</strong> las líneas sólidas representan relaciones FK principales; las punteadas, integración de auditoría/API. El modelo soporta comercio (catálogo, carrito, orden), pagos, postventa/logística y auditoría. Las vistas <code>vw_usuarios_publicos</code>, <code>vw_catalogo_productos</code> y <code>vw_resumen_ordenes</code> exponen lecturas seguras para la API.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><div><h2>Dominios, tablas y llaves (detalle)</h2><p>Detalle por dominio con columnas PK/FK principales. Para el diccionario completo de columnas ver <code>02_diccionario_sql.html</code>.</p></div></div>
+    <div class="legend">
+      <span class="badge pk">PK</span> Llave primaria
+      <span class="badge fk">FK</span> Llave foránea
+      <span class="badge pf">PK/FK</span> Llave compuesta / ambas
+      <span style="margin-left:auto">Nota de casing: <code>"ID"</code> mayúscula en tb_users, tb_products, tb_orders; <code>id</code> minúscula en tbc_categories.</span>
+    </div>
+    <div class="grid" id="domains">
+
+      <div class="domain dom" data-search="identidad usuarios tb_users tb_people tb_user_addresses tbd_address_components tbd_user_payment_methods">
+        <div class="domain-h"><h3>Identidad y Direcciones</h3><span class="count">5 tablas</span></div>
+        <div class="tbl"><div class="tbl-name">tb_users</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> "ID" (INT)</li><li><span class="rel">UQ: email, nick · Campos: roles, password, status, last_login</span></li></ul></div>
+        <div class="tbl"><div class="tbl-name">tb_people</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> person_ID</li><li><span class="badge fk">FK</span> user_ID → tb_users."ID" (1:1)</li></ul></div>
+        <div class="tbl"><div class="tbl-name">tb_user_addresses</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> "ID" (BIGINT)</li><li><span class="badge fk">FK</span> user_ID → tb_users."ID"</li></ul></div>
+        <div class="tbl"><div class="tbl-name">tbd_address_components</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> "ID"</li><li><span class="badge fk">FK</span> address_ID → tb_user_addresses."ID"</li><li><span class="badge fk">FK</span> (address_ID, address_sup_ID) → self (jerarquía)</li></ul></div>
+        <div class="tbl"><div class="tbl-name">tbd_user_payment_methods</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> "ID"</li><li><span class="badge fk">FK</span> user_ID → tb_users."ID"</li><li><span class="badge fk">FK</span> payment_method_type_ID → tbc_payment_methods_types."ID"</li></ul></div>
+      </div>
+
+      <div class="domain dom" data-search="catalogo productos categorias tb_products tbc_categories tbd_products_categories providers wishlist">
+        <div class="domain-h"><h3>Catálogo</h3><span class="count">5 tablas</span></div>
+        <div class="tbl"><div class="tbl-name">tb_products</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> "ID" (INT UNSIGNED)</li><li><span class="rel">UQ: SKU · price/stock/status · audit triggers</span></li></ul></div>
+        <div class="tbl"><div class="tbl-name">tbc_categories</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> id (minúscula)</li><li><span class="rel">sup_id_category (jerarquía lógica)</span></li></ul></div>
+        <div class="tbl"><div class="tbl-name">tbd_products_categories</div><ul class="tbl-cols"><li><span class="badge pf">PK/FK</span> product_ID → tb_products."ID"</li><li><span class="badge pf">PK/FK</span> category_ID → tbc_categories.id</li></ul></div>
+        <div class="tbl"><div class="tbl-name">tbd_products_users_providers</div><ul class="tbl-cols"><li><span class="badge pf">PK/FK</span> user_ID → tb_users."ID"</li><li><span class="badge pf">PK/FK</span> product_ID → tb_products."ID"</li></ul></div>
+        <div class="tbl"><div class="tbl-name">tbd_users_wishlist_products</div><ul class="tbl-cols"><li><span class="badge pf">PK/FK</span> user_ID → tb_users."ID"</li><li><span class="badge pf">PK/FK</span> product_ID → tb_products."ID"</li></ul></div>
+      </div>
+
+      <div class="domain dom" data-search="carrito ordenes tb_carts tbd_cart_items tb_orders tbd_order_items">
+        <div class="domain-h"><h3>Carrito y Órdenes</h3><span class="count">4 tablas</span></div>
+        <div class="tbl"><div class="tbl-name">tb_carts</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> "ID"</li><li><span class="badge fk">FK</span> user_ID → tb_users."ID" (UQ, 1:1)</li></ul></div>
+        <div class="tbl"><div class="tbl-name">tbd_cart_items</div><ul class="tbl-cols"><li><span class="badge pf">PK/FK</span> cart_ID → tb_carts."ID"</li><li><span class="badge pf">PK/FK</span> (provider_ID, product_ID) → tbd_products_users_providers</li></ul></div>
+        <div class="tbl"><div class="tbl-name">tb_orders</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> "ID" (mayúscula)</li><li><span class="badge fk">FK</span> buyer_ID → tb_users."ID"</li><li><span class="badge fk">FK</span> address_ID → tb_user_addresses."ID"</li><li><span class="rel">UQ: order_number · trigger audit</span></li></ul></div>
+        <div class="tbl"><div class="tbl-name">tbd_order_items</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> "ID"</li><li><span class="badge fk">FK</span> seller_order_ID → tb_orders."ID"</li><li><span class="badge fk">FK</span> (product_ID, provider_ID) → tbd_products_users_providers</li></ul></div>
+      </div>
+
+      <div class="domain dom" data-search="pagos tb_payments tb_payment_methods tbc_payment_methods_types tb_payment_transaction tb_refunds">
+        <div class="domain-h"><h3>Pagos</h3><span class="count">5 tablas</span></div>
+        <div class="tbl"><div class="tbl-name">tbc_payment_methods_types</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> "ID"</li><li><span class="rel">Catálogo (code, description)</span></li></ul></div>
+        <div class="tbl"><div class="tbl-name">tb_payment_methods</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> "ID"</li><li><span class="badge fk">FK</span> payment_method_type_ID → tbc_payment_methods_types."ID"</li></ul></div>
+        <div class="tbl"><div class="tbl-name">tb_payments</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> "ID"</li><li><span class="badge fk">FK</span> order_ID → tb_orders."ID"</li><li><span class="badge fk">FK</span> payment_method_ID → tb_payment_methods."ID"</li></ul></div>
+        <div class="tbl"><div class="tbl-name">tb_payment_transaction</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> "ID"</li><li><span class="badge fk">FK</span> payment_ID → tb_payments."ID" (CASCADE)</li><li><span class="rel">gateway_response JSON</span></li></ul></div>
+        <div class="tbl"><div class="tbl-name">tb_refunds</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> "ID"</li><li><span class="badge fk">FK</span> payment_ID → tb_payments."ID"</li><li><span class="badge fk">FK</span> return_ID → tb_returns."ID" (opc.)</li><li><span class="badge fk">FK</span> cancellation_ID → tb_order_cancellations."ID" (opc.)</li></ul></div>
+      </div>
+
+      <div class="domain dom" data-search="postventa logistica envios cancelaciones devoluciones tb_shipments tb_order_cancellations tbd_cancellation_items tb_returns tbd_return_items">
+        <div class="domain-h"><h3>Postventa y Logística</h3><span class="count">5 tablas</span></div>
+        <div class="tbl"><div class="tbl-name">tb_shipments</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> "ID"</li><li><span class="badge fk">FK</span> order_ID → tb_orders."ID"</li></ul></div>
+        <div class="tbl"><div class="tbl-name">tb_order_cancellations</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> "ID"</li><li><span class="badge fk">FK</span> order_ID → tb_orders."ID"</li><li><span class="badge fk">FK</span> user_ID → tb_users."ID"</li></ul></div>
+        <div class="tbl"><div class="tbl-name">tbd_cancellation_items</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> "ID"</li><li><span class="badge fk">FK</span> cancellation_ID → tb_order_cancellations."ID"</li><li><span class="badge fk">FK</span> order_item_ID → tbd_order_items."ID"</li></ul></div>
+        <div class="tbl"><div class="tbl-name">tb_returns</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> "ID"</li><li><span class="badge fk">FK</span> order_ID → tb_orders."ID"</li><li><span class="badge fk">FK</span> user_ID → tb_users."ID"</li></ul></div>
+        <div class="tbl"><div class="tbl-name">tbd_return_items</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> "ID"</li><li><span class="badge fk">FK</span> return_ID → tb_returns."ID"</li><li><span class="badge fk">FK</span> order_item_ID → tbd_order_items."ID"</li></ul></div>
+      </div>
+
+      <div class="domain dom" data-search="auditoria logs tb_logs trigger fn_audit_sql_changes">
+        <div class="domain-h"><h3>Auditoría</h3><span class="count">1 tabla + triggers</span></div>
+        <div class="tbl"><div class="tbl-name">tb_logs</div><ul class="tbl-cols"><li><span class="badge pk">PK</span> id (minúscula)</li><li><span class="rel">table_name, operation, db_user, record_id, description, operation_date, operation_status</span></li></ul></div>
+        <div class="tbl"><div class="tbl-name">fn_audit_sql_changes() + triggers</div><ul class="tbl-cols"><li><span class="rel">trg_audit_tb_products (I/U/D)</span></li><li><span class="rel">trg_audit_tb_orders (I/U/D)</span></li><li><span class="rel">trg_audit_tb_users (I/U/D)</span></li><li><span class="rel">Destino: tb_logs (operation_status = 'SUCCESS')</span></li></ul></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><div><h2>Vistas SQL (capa de exposición segura)</h2><p>Vistas usadas por la API para lectura segura/agregada.</p></div></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));">
+      <div class="domain"><div class="domain-h"><h3>vw_usuarios_publicos</h3><span class="count">Vista</span></div><div class="tbl"><ul class="tbl-cols"><li><span class="rel">Origen: tb_users</span></li><li><span class="rel">Expone: "ID", email, nick, roles, status, creation_date, last_login (sin password)</span></li><li><span class="rel">Uso API: /api/hybrid/user-360/:id</span></li></ul></div></div>
+      <div class="domain"><div class="domain-h"><h3>vw_catalogo_productos</h3><span class="count">Vista</span></div><div class="tbl"><ul class="tbl-cols"><li><span class="rel">Origen: tb_products + tbd_products_categories + tbc_categories</span></li><li><span class="rel">Expone: product_id, SKU, name, description, current_price, current_stock, status, categorias</span></li><li><span class="rel">Uso API: /api/hybrid/product-360/:id</span></li></ul></div></div>
+      <div class="domain"><div class="domain-h"><h3>vw_resumen_ordenes</h3><span class="count">Vista</span></div><div class="tbl"><ul class="tbl-cols"><li><span class="rel">Origen: tb_orders + tb_users + tbd_order_items</span></li><li><span class="rel">Expone: order_id, order_number, buyer_id/nick/email, totales, status, total_items</span></li><li><span class="rel">Uso API: /api/sql/orders, /api/hybrid/user-360/:id</span></li></ul></div></div>
+    </div>
+  </section>
+</main>
+
+<div class="footer"><div class="footer-card">
+  <strong>Fidelidad al despliegue:</strong> 25 tablas reales en PostgreSQL <code>db_test_7b</code>, 3 vistas, 7 roles (<code>rol_admin</code>, <code>rol_vendedor</code>, <code>rol_comprador</code>, <code>rol_soporte</code>, <code>rol_logistica</code>, <code>rol_auditor</code>, <code>rol_invitado</code>) y triggers de auditoría hacia <code>tb_logs</code>. Casing de ID respetado según especificación.
+  <p style="margin:10px 0 0">Generado para Archify+ · PIVOT · Unidad 3 · 2026.</p>
+</div></div>
+
+<script>
+function applyFilter(){
+  const q=(document.getElementById('q').value||'').toLowerCase().trim();
+  const domains=document.querySelectorAll('.dom'); let visible=0;
+  domains.forEach(d=>{const hay=(d.getAttribute('data-search')||'').toLowerCase(); const show=!q||hay.indexOf(q)!==-1; d.classList.toggle('hidden',!show); if(show){visible += d.querySelectorAll('.tbl-name').length;}}); 
+  // count tables roughly by visible tbl-name inside visible domains
+  let t=0; document.querySelectorAll('.dom:not(.hidden) .tbl-name').forEach(n=>{if(n.textContent.indexOf('fn_audit')===-1) t++;}); 
+  document.getElementById('count').textContent = q? t : 25;
+}
+</script>
+</body>
+</html>

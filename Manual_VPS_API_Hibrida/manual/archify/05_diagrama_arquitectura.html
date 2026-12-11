@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archify+ | Diagrama de Arquitectura Híbrida</title>
+<style>
+:root{--navy:#1B365D;--slate:#2C5282;--bg:#F4F7FB;--card:#FFF;--line:#D9E3EF;--ink:#1F2D3D;--muted:#6B7C8F}
+*{box-sizing:border-box}body{margin:0;font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+.topbar{background:linear-gradient(135deg,var(--navy),#10243f 60%,var(--slate));color:#fff;padding:28px;position:sticky;top:0;z-index:40;box-shadow:0 4px 18px rgba(16,36,63,.22)}
+.topbar-inner{max-width:1500px;margin:0 auto}.kicker{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;opacity:.85;margin-bottom:6px}
+h1{margin:0;font-size:28px}.sub{margin:8px 0 0;opacity:.92;font-size:14px;max-width:1000px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:6px 10px;border-radius:999px;font-size:12px}
+main{max-width:1500px;margin:18px auto 40px;padding:0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 8px rgba(27,54,93,.05);overflow:hidden;margin-bottom:18px}
+.card-h{padding:18px 20px;border-bottom:1px solid #EDF2F7}.card-h h2{margin:0;color:var(--navy);font-size:20px}.card-h p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.pad{padding:20px}
+.flow{display:grid;grid-template-columns:1fr 40px 1.2fr 40px 1fr;gap:10px;align-items:stretch}
+.layer{border:1px solid #D7E5F3;border-radius:14px;background:#FBFDFF;overflow:hidden}
+.layer-h{padding:12px 14px;background:linear-gradient(180deg,#F2F7FC,#EDF4FA);border-bottom:1px solid #D7E5F3;font-weight:700;color:var(--navy);font-size:14px}
+.layer-b{padding:14px;font-size:13px;color:#4F6275}
+.layer-b ul{margin:8px 0 0;padding-left:18px}.layer-b li{margin:5px 0}
+.arrow{display:flex;align-items:center;justify-content:center;color:#6B8FB3;font-size:28px;font-weight:700}
+.tag{display:inline-block;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700;margin:2px 4px 2px 0}
+.tag-blue{background:#EBF4FF;color:#1F5C99;border:1px solid #CFE2F7}
+.tag-green{background:#ECF8F1;color:#276749;border:1px solid #CBE8D6}
+.tag-amber{background:#FFF8E6;color:#8A5A00;border:1px solid #F2DDA6}
+.tag-red{background:#FFF5F5;color:#C53030;border:1px solid #FED7D7}
+.tag-purple{background:#F5F0FF;color:#6B46C1;border:1px solid #DDD0F7}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.mini{border:1px solid #DCE8F5;border-radius:12px;background:#FAFCFE;padding:16px}
+.mini h3{margin:0 0 8px;font-size:14px;color:var(--navy)}.mini p,.mini li{font-size:13px;color:#4F6275}.mini ul{margin:8px 0 0;padding-left:18px}
+.endpoint{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#F2F6FA;padding:2px 6px;border-radius:4px;color:#163B63}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px}
+.kpi .box{background:#F7FAFD;border:1px solid #DCE8F5;border-radius:10px;padding:14px}
+.kpi .num{font-size:22px;font-weight:800;color:var(--navy)}.kpi .lbl{font-size:12px;color:var(--muted);margin-top:4px}
+svg{width:100%;height:auto;display:block}
+.note{padding:14px 20px;font-size:13px;color:#4F6275;background:#F7FAFD;border-top:1px solid #EDF2F7}
+.footer{max-width:1500px;margin:0 auto 30px;padding:0 20px;color:var(--muted);font-size:12px}.footer-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+@media(max-width:1100px){.flow{grid-template-columns:1fr;}.arrow{transform:rotate(90deg);padding:4px 0}}
+@media(max-width:900px){.topbar{padding:20px 16px}h1{font-size:22px}main,.footer{padding-left:14px;padding-right:14px}}
+@media print{body{background:#fff}.topbar{position:static;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}.card{break-inside:avoid;box-shadow:none;border:1px solid #999}.flow{grid-template-columns:1fr 30px 1.2fr 30px 1fr}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <div class="kicker">Archify+ · Unidad 3 · Fase B</div>
+  <h1>Diagrama de Arquitectura Híbrida</h1>
+  <p class="sub">Arquitectura real desplegada de la plataforma PIVOT: API REST (Node.js/Express + JWT) orquestando persistencia híbrida entre <strong>PostgreSQL 16 (db_test_7b)</strong> y <strong>MongoDB 7 (pivot_db)</strong> sobre el servidor <code>5.183.9.45:40039</code>.</p>
+  <div class="chips">
+    <span class="chip">API: http://5.183.9.45:40039</span>
+    <span class="chip">Swagger: /api/docs</span>
+    <span class="chip">Auth: JWT Bearer (8h)</span>
+    <span class="chip">RBAC: 7 roles</span>
+  </div>
+</div></header>
+
+<main>
+  <section class="card">
+    <div class="card-h"><h2>Flujo de arquitectura (alto nivel)</h2><p>De izquierda a derecha: clientes/consumidores → capa API (seguridad + rutas) → motores de datos (SQL/NoSQL) con auditoría cruzada.</p></div>
+    <div class="pad">
+      <div class="flow">
+        <div class="layer">
+          <div class="layer-h">1) Clientes / Consumidores</div>
+          <div class="layer-b">
+            <div><span class="tag tag-blue">Navegador</span><span class="tag tag-blue">Swagger UI</span><span class="tag tag-blue">Cliente REST</span></div>
+            <ul>
+              <li>Consumo de endpoints JSON.</li>
+              <li>Envío de <code>Authorization: Bearer &lt;JWT&gt;</code>.</li>
+              <li>Pruebas por rol con <span class="endpoint">/api/auth/demo-token</span>.</li>
+              <li>Acceso a documentación interactiva: <span class="endpoint">/api/docs</span>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="arrow">→</div>
+
+        <div class="layer">
+          <div class="layer-h">2) API REST Híbrida (Node.js + Express)</div>
+          <div class="layer-b">
+            <div>
+              <span class="tag tag-amber">JWT</span><span class="tag tag-amber">RBAC</span><span class="tag tag-purple">Swagger</span><span class="tag tag-green">Auditoría dual</span>
+            </div>
+            <ul>
+              <li><span class="endpoint">/api/auth/*</span> — registro, login, demo-token, me.</li>
+              <li><span class="endpoint">/api/sql/*</span> — CRUD SQL (productos, órdenes, logs, stats).</li>
+              <li><span class="endpoint">/api/nosql/*</span> — CRUD NoSQL (reviews, tracking, logs).</li>
+              <li><span class="endpoint">/api/hybrid/*</span> — product-360, user-360, checkout, simulate-traffic.</li>
+              <li>Middleware: <code>verifyToken</code> + <code>authorizeRoles(...)</code>.</li>
+              <li>Servicio <code>registrarAuditoria()</code> → escribe en PG (<code>tb_logs</code>) y Mongo (<code>col_logs</code>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="arrow">→</div>
+
+        <div class="layer">
+          <div class="layer-h">3) Persistencia Híbrida</div>
+          <div class="layer-b">
+            <div style="margin-bottom:10px">
+              <div style="font-weight:700;color:#1F5C99;margin-bottom:4px">PostgreSQL 16 · db_test_7b</div>
+              <span class="tag tag-blue">25 tablas</span><span class="tag tag-blue">3 vistas</span><span class="tag tag-blue">7 roles</span><span class="tag tag-blue">Triggers</span>
+              <ul>
+                <li>Núcleo transaccional (usuarios, catálogo, órdenes, pagos, postventa).</li>
+                <li>Vistas: <code>vw_usuarios_publicos</code>, <code>vw_catalogo_productos</code>, <code>vw_resumen_ordenes</code>.</li>
+                <li>Triggers de auditoría SQL → <code>tb_logs</code>.</li>
+              </ul>
+            </div>
+            <div style="border-top:1px dashed #D7E5F3;padding-top:10px">
+              <div style="font-weight:700;color:#276749;margin-bottom:4px">MongoDB 7 · pivot_db</div>
+              <span class="tag tag-green">4 colecciones</span><span class="tag tag-green">$jsonSchema</span><span class="tag tag-green">Índices</span>
+              <ul>
+                <li><code>col_users_adress</code>, <code>col_products_reviews</code>, <code>col_shipment_tracking</code>, <code>col_logs</code>.</li>
+                <li>Validación strict/error; referencias lógicas <code>pg_user_id/product_id/order_id</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi">
+        <div class="box"><div class="num">25</div><div class="lbl">Tablas PostgreSQL</div></div>
+        <div class="box"><div class="num">3</div><div class="lbl">Vistas SQL</div></div>
+        <div class="box"><div class="num">4</div><div class="lbl">Colecciones MongoDB</div></div>
+        <div class="box"><div class="num">7</div><div class="lbl">Roles RBAC</div></div>
+        <div class="box"><div class="num">4</div><div class="lbl">Grupos de endpoints</div></div>
+        <div class="box"><div class="num">2</div><div class="lbl">Motores (híbrido)</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h2>Mapa de endpoints reales (por dominio)</h2><p>Rutas desplegadas y su propósito. Detalle completo de CRUD/roles en <code>04_matriz_cobertura.html</code>.</p></div>
+    <div class="pad grid2">
+      <div class="mini">
+        <h3>/api/auth/* (Autenticación)</h3>
+        <ul>
+          <li><span class="endpoint">POST /api/auth/register</span> — alta usuario (tb_users).</li>
+          <li><span class="endpoint">POST /api/auth/login</span> — login + JWT (8h).</li>
+          <li><span class="endpoint">POST /api/auth/demo-token</span> — token de prueba por rol.</li>
+          <li><span class="endpoint">GET /api/auth/me</span> — perfil del token.</li>
+        </ul>
+      </div>
+      <div class="mini">
+        <h3>/api/sql/* (PostgreSQL)</h3>
+        <ul>
+          <li><span class="endpoint">GET /api/sql/stats</span> — conteos en tiempo real.</li>
+          <li><span class="endpoint">GET/POST/PUT/DELETE /api/sql/products</span> — CRUD productos.</li>
+          <li><span class="endpoint">GET /api/sql/orders</span> — órdenes (vista resumen).</li>
+          <li><span class="endpoint">GET /api/sql/logs</span> — auditoría SQL.</li>
+        </ul>
+      </div>
+      <div class="mini">
+        <h3>/api/nosql/* (MongoDB)</h3>
+        <ul>
+          <li><span class="endpoint">GET/POST/PUT/DELETE /api/nosql/reviews</span> — reseñas (JSON Schema).</li>
+          <li><span class="endpoint">GET/POST /api/nosql/tracking</span> — tracking logístico.</li>
+          <li><span class="endpoint">GET /api/nosql/logs</span> — auditoría NoSQL.</li>
+        </ul>
+      </div>
+      <div class="mini">
+        <h3>/api/hybrid/* (Integración)</h3>
+        <ul>
+          <li><span class="endpoint">GET /api/hybrid/product-360/:id</span> — producto PG + reviews Mongo.</li>
+          <li><span class="endpoint">GET /api/hybrid/user-360/:id</span> — perfil/órdenes PG + direcciones/tracking/reviews Mongo.</li>
+          <li><span class="endpoint">POST /api/hybrid/checkout</span> — transacción híbrida (stock+orden PG + tracking Mongo).</li>
+          <li><span class="endpoint">POST /api/hybrid/simulate-traffic</span> — simulación masiva (admin).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h2>Seguridad, roles y auditoría</h2><p>Controles aplicados en la arquitectura desplegada.</p></div>
+    <div class="pad grid2">
+      <div class="mini">
+        <h3>RBAC (7 roles)</h3>
+        <ul>
+          <li><code>rol_admin</code> / <code>admin</code> — control total (CRUD, simulación).</li>
+          <li><code>rol_vendedor</code> — gestión de productos (C/R/U).</li>
+          <li><code>rol_comprador</code> — compra, reseñas, lectura catálogo/órdenes propias.</li>
+          <li><code>rol_soporte</code> — consulta/actualización operativa, moderación reseñas.</li>
+          <li><code>rol_logistica</code> — tracking/envíos.</li>
+          <li><code>rol_auditor</code> — lectura de logs y vistas.</li>
+          <li><code>rol_invitado</code> — lectura mínima (catálogo/categorías).</li>
+        </ul>
+      </div>
+      <div class="mini">
+        <h3>Auditoría y trazabilidad</h3>
+        <ul>
+          <li><strong>SQL (automática):</strong> triggers <code>trg_audit_tb_products/orders/users</code> → <code>tb_logs</code> vía <code>fn_audit_sql_changes()</code>.</li>
+          <li><strong>SQL (API):</strong> inserciones en <code>tb_logs</code> por operaciones de negocio (p. ej. simulación).</li>
+          <li><strong>NoSQL:</strong> <code>col_logs</code> registra usuario, rol, IP, operación, entidad, estado (SUCCESS/DENIED), snapshots.</li>
+          <li><strong>Principio:</strong> toda operación sensible queda trazada en al menos un mecanismo de auditoría.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note"><strong>Nota de despliegue:</strong> servidor <code>http://5.183.9.45:40039</code>. PostgreSQL (<code>db_test_7b</code>) mantiene la verdad transaccional; MongoDB (<code>pivot_db</code>) aporta flexibilidad documental (direcciones extendidas, reseñas, tracking, logs). La API unifica ambos motores con JWT + RBAC.</p>
+  </section>
+</main>
+
+<div class="footer"><div class="footer-card">
+  <strong>Archify+ · PIVOT · Unidad 3</strong> — Diagrama de arquitectura alineado al despliegue real (PostgreSQL + MongoDB + API REST). Generado 2026.
+</div></div>
+</body>
+</html>

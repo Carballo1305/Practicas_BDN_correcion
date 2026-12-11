@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archify+ | Diccionario de Datos SQL - db_test_7b</title>
+<style>
+:root{--navy:#1B365D;--slate:#2C5282;--slate2:#3A6EA5;--bg:#F4F7FB;--card:#FFFFFF;--line:#D9E3EF;--ink:#1F2D3D;--muted:#6B7C8F;--pkbg:#FFF8E6;--fkbg:#EBF4FF;--uqbg:#F3EEFF}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:'Inter','Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+.topbar{background:linear-gradient(135deg,var(--navy),#10243f 60%,var(--slate));color:#fff;padding:28px 28px 22px;position:sticky;top:0;z-index:50;box-shadow:0 4px 18px rgba(16,36,63,.22)}
+.topbar-inner{max-width:1480px;margin:0 auto;display:flex;gap:20px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.brand-kicker{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;opacity:.85;margin-bottom:6px}
+h1{margin:0;font-size:28px;font-weight:700;letter-spacing:.2px}
+.subtitle{margin:8px 0 0;opacity:.9;font-size:14px;max-width:900px}
+.meta-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:6px 10px;border-radius:999px;font-size:12px}
+.toolbar{max-width:1480px;margin:18px auto 0;padding:0 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.search-wrap{flex:1 1 360px;position:relative}
+.search-wrap input{width:100%;padding:13px 14px 13px 42px;border:1px solid #C9D8E8;border-radius:10px;font-size:14px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.search-wrap input:focus{outline:none;border-color:var(--slate2);box-shadow:0 0 0 3px rgba(58,110,165,.12)}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--muted)}.stat strong{color:var(--navy);font-size:16px;margin-right:4px}
+.nav-chips{max-width:1480px;margin:14px auto 0;padding:0 20px;display:flex;gap:8px;flex-wrap:wrap}
+.nav-chip{display:inline-block;padding:6px 10px;border-radius:8px;background:#fff;border:1px solid var(--line);color:var(--slate);font-size:12px;text-decoration:none;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.nav-chip:hover{background:#EDF4FB;border-color:#B9D0E8}
+main{max-width:1480px;margin:18px auto 40px;padding:0 20px}
+.table-card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:18px;box-shadow:0 2px 8px rgba(27,54,93,.05);overflow:hidden}
+.table-card-header{padding:18px 20px 10px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;border-bottom:1px solid #EDF2F7}
+.table-card h2{margin:0;font-size:20px;color:var(--navy);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.table-desc{margin:6px 0 0;color:var(--muted);font-size:13px}
+.table-meta{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:#EDF4FB;color:var(--slate);border:1px solid #D5E5F5;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.pill-fk{background:#FFF8EF;color:#9C5A10;border-color:#F5DEBF}
+.fk-line{padding:10px 20px;font-size:12px;color:#55697D;background:#FAFCFE;border-bottom:1px solid #EDF2F7}
+.table-wrap{overflow:auto;max-width:100%}
+.data-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;min-width:980px}
+.data-table thead th{position:sticky;top:72px;background:#F0F5FA;color:var(--navy);text-align:left;padding:11px 12px;font-size:12px;letter-spacing:.3px;text-transform:uppercase;border-bottom:2px solid #C9D8E8;z-index:5;white-space:nowrap}
+.data-table td{padding:10px 12px;border-bottom:1px solid #EDF2F7;vertical-align:top}
+.data-table tbody tr:hover{background:#F8FBFE}
+.colname{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;color:#163B63;background:#F2F6FA;padding:2px 5px;border-radius:4px}
+.defval{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;color:#5A4A3A;white-space:pre-wrap;word-break:break-word}
+.badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.3px;border:1px solid transparent;white-space:nowrap}
+.badge-pk{color:#8A5A00;background:var(--pkbg);border-color:#F2DDA6}
+.badge-fk{color:#1F5C99;background:var(--fkbg);border-color:#CFE2F7}
+.badge-pkfk{color:#6B46C1;background:#F6F1FF;border-color:#DCCEF9}
+.badge-uq{color:#5A35A3;background:var(--uqbg);border-color:#DDD0F7}
+.badge-gen{color:#276749;background:#EDF9F1;border-color:#CBE8D6}
+.badge-other,.badge-none{color:#7A8694;background:#F7F8FA;border-color:#E6E9EE}
+.type{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;border:1px solid transparent;white-space:nowrap}
+.type-num{color:#155E52;background:#ECF8F5;border-color:#CFEAE4}.type-str{color:#1F5C99;background:#EEF5FC;border-color:#D5E6F7}
+.type-date{color:#6B46A8;background:#F5F1FB;border-color:#E2D8F5}.type-money{color:#975A16;background:#FFF8EA;border-color:#F3E0B8}
+.type-json{color:#B83280;background:#FDF2F8;border-color:#F5D0E6}.type-bool{color:#276749;background:#F0FAF4;border-color:#D3EBDD}
+.type-enum{color:#C05621;background:#FFF7F2;border-color:#F4DCCF}.type-other{color:#4A5A6A;background:#F7F9FB;border-color:#E3E8EE}
+.muted{color:#8A97A5}.null-no{color:#B23A3A;font-weight:600;font-size:12px}.null-si{color:#6C7F90;font-size:12px}
+.footer{max-width:1480px;margin:0 auto 30px;padding:0 20px;color:var(--muted);font-size:12px}
+.footer-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.note{margin-top:10px;padding:12px 14px;background:#F7FAFD;border-left:4px solid var(--slate);border-radius:0 8px 8px 0;color:#4F6275}
+.hidden{display:none !important}
+@media (max-width:900px){.topbar{padding:20px 16px}h1{font-size:22px}.toolbar,.nav-chips,main,.footer{padding-left:14px;padding-right:14px}.data-table thead th{top:118px}}
+@media print{
+  body{background:#fff}.topbar{position:static;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .toolbar,.nav-chips{display:none !important}.table-card{break-inside:avoid;box-shadow:none;border:1px solid #999}
+  .data-table thead th{position:static}.table-wrap{overflow:visible}.data-table{min-width:0;font-size:10px}
+  .data-table td,.data-table th{padding:5px 6px}a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <div class="brand-kicker">Archify+ · Unidad 3 · Fase B</div>
+      <h1>Diccionario de Datos SQL</h1>
+      <p class="subtitle">Esquema relacional real desplegado en <strong>PostgreSQL 16</strong> (<code>db_test_7b</code>) para la plataforma híbrida PIVOT. Documenta las 25 tablas, llaves primarias/foráneas, tipos, restricciones y trazabilidad base para la API REST.</p>
+      <div class="meta-chips">
+        <span class="chip">Motor: PostgreSQL 16</span>
+        <span class="chip">BD: db_test_7b</span>
+        <span class="chip">Servidor: 5.183.9.45:40039</span>
+        <span class="chip">25 tablas · 3 vistas · 7 roles · triggers tb_logs</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input id="q" type="search" placeholder="Filtrar por tabla, columna, tipo, PK/FK o descripción..." oninput="applyFilter()" autocomplete="off">
+  </div>
+  <div class="stats">
+    <div class="stat"><strong id="statTables">25</strong> tablas</div>
+    <div class="stat"><strong id="statCols">205</strong> columnas</div>
+    <div class="stat"><strong id="statVisible">205</strong> visibles</div>
+  </div>
+</div>
+<nav class="nav-chips" aria-label="Tablas"><a class="nav-chip" href="#tb_users" onclick="filterToTable('tb_users')">tb_users</a><a class="nav-chip" href="#tb_people" onclick="filterToTable('tb_people')">tb_people</a><a class="nav-chip" href="#tb_user_addresses" onclick="filterToTable('tb_user_addresses')">tb_user_addresses</a><a class="nav-chip" href="#tbd_address_components" onclick="filterToTable('tbd_address_components')">tbd_address_components</a><a class="nav-chip" href="#tbc_categories" onclick="filterToTable('tbc_categories')">tbc_categories</a><a class="nav-chip" href="#tb_products" onclick="filterToTable('tb_products')">tb_products</a><a class="nav-chip" href="#tbd_products_categories" onclick="filterToTable('tbd_products_categories')">tbd_products_categories</a><a class="nav-chip" href="#tbd_products_users_providers" onclick="filterToTable('tbd_products_users_providers')">tbd_products_users_providers</a><a class="nav-chip" href="#tbd_users_wishlist_products" onclick="filterToTable('tbd_users_wishlist_products')">tbd_users_wishlist_products</a><a class="nav-chip" href="#tb_carts" onclick="filterToTable('tb_carts')">tb_carts</a><a class="nav-chip" href="#tbd_cart_items" onclick="filterToTable('tbd_cart_items')">tbd_cart_items</a><a class="nav-chip" href="#tb_orders" onclick="filterToTable('tb_orders')">tb_orders</a><a class="nav-chip" href="#tbd_order_items" onclick="filterToTable('tbd_order_items')">tbd_order_items</a><a class="nav-chip" href="#tbc_payment_methods_types" onclick="filterToTable('tbc_payment_methods_types')">tbc_payment_methods_types</a><a class="nav-chip" href="#tb_payment_methods" onclick="filterToTable('tb_payment_methods')">tb_payment_methods</a><a class="nav-chip" href="#tbd_user_payment_methods" onclick="filterToTable('tbd_user_payment_methods')">tbd_user_payment_methods</a><a class="nav-chip" href="#tb_payments" onclick="filterToTable('tb_payments')">tb_payments</a><a class="nav-chip" href="#tb_payment_transaction" onclick="filterToTable('tb_payment_transaction')">tb_payment_transaction</a><a class="nav-chip" href="#tb_shipments" onclick="filterToTable('tb_shipments')">tb_shipments</a><a class="nav-chip" href="#tb_order_cancellations" onclick="filterToTable('tb_order_cancellations')">tb_order_cancellations</a><a class="nav-chip" href="#tbd_cancellation_items" onclick="filterToTable('tbd_cancellation_items')">tbd_cancellation_items</a><a class="nav-chip" href="#tb_returns" onclick="filterToTable('tb_returns')">tb_returns</a><a class="nav-chip" href="#tbd_return_items" onclick="filterToTable('tbd_return_items')">tbd_return_items</a><a class="nav-chip" href="#tb_refunds" onclick="filterToTable('tb_refunds')">tb_refunds</a><a class="nav-chip" href="#tb_logs" onclick="filterToTable('tb_logs')">tb_logs</a></nav>
+
+<main id="content">
+    <section class="table-card" id="tb_users" data-table="tb_users">
+      <div class="table-card-header">
+        <div>
+          <h2>tb_users</h2>
+          <p class="table-desc">Usuarios de la plataforma (credenciales, rol, estado).</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">9 columnas</span>
+          <span class="pill pill-fk">0 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> <span class="muted">Sin FK</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tb_users" data-search="tb_users id int pk identificador único (mayúscula por especificación).">
+            <td class="muted">1</td>
+            <td><code class="colname">ID</code></td>
+            <td><span class="type type-num">INT</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>Identificador único (mayúscula por especificación).</td>
+          </tr><tr class="data-row" data-table="tb_users" data-search="tb_users email varchar(100) uq correo único de acceso.">
+            <td class="muted">2</td>
+            <td><code class="colname">email</code></td>
+            <td><span class="type type-str">VARCHAR(100)</span></td>
+            <td><span class="badge badge-uq">UQ</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Correo único de acceso.</td>
+          </tr><tr class="data-row" data-table="tb_users" data-search="tb_users nick varchar(50) uq alias único.">
+            <td class="muted">3</td>
+            <td><code class="colname">nick</code></td>
+            <td><span class="type type-str">VARCHAR(50)</span></td>
+            <td><span class="badge badge-uq">UQ</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Alias único.</td>
+          </tr><tr class="data-row" data-table="tb_users" data-search="tb_users roles varchar(20)  rol lógico (admin, vendedor, comprador, soporte, logistica, auditor, invitado).">
+            <td class="muted">4</td>
+            <td><code class="colname">roles</code></td>
+            <td><span class="type type-str">VARCHAR(20)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Rol lógico (admin, vendedor, comprador, soporte, logistica, auditor, invitado).</td>
+          </tr><tr class="data-row" data-table="tb_users" data-search="tb_users password varchar(255)  hash bcrypt / credencial.">
+            <td class="muted">5</td>
+            <td><code class="colname">password</code></td>
+            <td><span class="type type-str">VARCHAR(255)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Hash bcrypt / credencial.</td>
+          </tr><tr class="data-row" data-table="tb_users" data-search="tb_users creation_date datetime  fecha de alta.">
+            <td class="muted">6</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Fecha de alta.</td>
+          </tr><tr class="data-row" data-table="tb_users" data-search="tb_users last_update datetime  última actualización.">
+            <td class="muted">7</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Última actualización.</td>
+          </tr><tr class="data-row" data-table="tb_users" data-search="tb_users last_login datetime  último acceso.">
+            <td class="muted">8</td>
+            <td><code class="colname">last_login</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Último acceso.</td>
+          </tr><tr class="data-row" data-table="tb_users" data-search="tb_users status bit(1)  estado activo/inactivo.">
+            <td class="muted">9</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">b&#x27;1&#x27;</code></td>
+            <td>Estado activo/inactivo.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tb_people" data-table="tb_people">
+      <div class="table-card-header">
+        <div>
+          <h2>tb_people</h2>
+          <p class="table-desc">Datos personales extendidos del usuario.</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">12 columnas</span>
+          <span class="pill pill-fk">1 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> user_ID -&gt; tb_users.ID</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tb_people" data-search="tb_people person_id bigint unsigned pk pk de persona.">
+            <td class="muted">1</td>
+            <td><code class="colname">person_ID</code></td>
+            <td><span class="type type-num">BIGINT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>PK de persona.</td>
+          </tr><tr class="data-row" data-table="tb_people" data-search="tb_people user_id int fk/uq referencia 1:1 a tb_users.id.">
+            <td class="muted">2</td>
+            <td><code class="colname">user_ID</code></td>
+            <td><span class="type type-num">INT</span></td>
+            <td><span class="badge badge-fk">FK</span> <span class="badge badge-uq">UQ</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Referencia 1:1 a tb_users.ID.</td>
+          </tr><tr class="data-row" data-table="tb_people" data-search="tb_people courtesy_title varchar(20)  título de cortesía.">
+            <td class="muted">3</td>
+            <td><code class="colname">courtesy_title</code></td>
+            <td><span class="type type-str">VARCHAR(20)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Título de cortesía.</td>
+          </tr><tr class="data-row" data-table="tb_people" data-search="tb_people given_names varchar(150)  nombres.">
+            <td class="muted">4</td>
+            <td><code class="colname">given_names</code></td>
+            <td><span class="type type-str">VARCHAR(150)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Nombres.</td>
+          </tr><tr class="data-row" data-table="tb_people" data-search="tb_people family_names varchar(150)  apellidos.">
+            <td class="muted">5</td>
+            <td><code class="colname">family_names</code></td>
+            <td><span class="type type-str">VARCHAR(150)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Apellidos.</td>
+          </tr><tr class="data-row" data-table="tb_people" data-search="tb_people birth_date date  fecha de nacimiento.">
+            <td class="muted">6</td>
+            <td><code class="colname">birth_date</code></td>
+            <td><span class="type type-date">DATE</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Fecha de nacimiento.</td>
+          </tr><tr class="data-row" data-table="tb_people" data-search="tb_people gender enum  hombre/mujer/prefiero no decirlo.">
+            <td class="muted">7</td>
+            <td><code class="colname">gender</code></td>
+            <td><span class="type type-enum">ENUM</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">&#x27;Prefiero no decirlo&#x27;</code></td>
+            <td>Hombre/Mujer/Prefiero no decirlo.</td>
+          </tr><tr class="data-row" data-table="tb_people" data-search="tb_people country_code char(2)  código de país.">
+            <td class="muted">8</td>
+            <td><code class="colname">country_code</code></td>
+            <td><span class="type type-str">CHAR(2)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Código de país.</td>
+          </tr><tr class="data-row" data-table="tb_people" data-search="tb_people phone varchar(25)  teléfono.">
+            <td class="muted">9</td>
+            <td><code class="colname">phone</code></td>
+            <td><span class="type type-str">VARCHAR(25)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Teléfono.</td>
+          </tr><tr class="data-row" data-table="tb_people" data-search="tb_people status bit(1)  estado.">
+            <td class="muted">10</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">b&#x27;1&#x27;</code></td>
+            <td>Estado.</td>
+          </tr><tr class="data-row" data-table="tb_people" data-search="tb_people creation_date datetime  creación.">
+            <td class="muted">11</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr><tr class="data-row" data-table="tb_people" data-search="tb_people last_update datetime  actualización.">
+            <td class="muted">12</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Actualización.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tb_user_addresses" data-table="tb_user_addresses">
+      <div class="table-card-header">
+        <div>
+          <h2>tb_user_addresses</h2>
+          <p class="table-desc">Direcciones de envío/facturación del usuario.</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">12 columnas</span>
+          <span class="pill pill-fk">1 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> user_ID -&gt; tb_users.ID</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tb_user_addresses" data-search="tb_user_addresses id bigint unsigned pk pk dirección.">
+            <td class="muted">1</td>
+            <td><code class="colname">ID</code></td>
+            <td><span class="type type-num">BIGINT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>PK dirección.</td>
+          </tr><tr class="data-row" data-table="tb_user_addresses" data-search="tb_user_addresses user_id int fk dueño de la dirección.">
+            <td class="muted">2</td>
+            <td><code class="colname">user_ID</code></td>
+            <td><span class="type type-num">INT</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Dueño de la dirección.</td>
+          </tr><tr class="data-row" data-table="tb_user_addresses" data-search="tb_user_addresses address_label varchar(100)  etiqueta (casa, oficina...).">
+            <td class="muted">3</td>
+            <td><code class="colname">address_label</code></td>
+            <td><span class="type type-str">VARCHAR(100)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Etiqueta (Casa, Oficina...).</td>
+          </tr><tr class="data-row" data-table="tb_user_addresses" data-search="tb_user_addresses recipient_name varchar(150)  nombre receptor.">
+            <td class="muted">4</td>
+            <td><code class="colname">recipient_name</code></td>
+            <td><span class="type type-str">VARCHAR(150)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Nombre receptor.</td>
+          </tr><tr class="data-row" data-table="tb_user_addresses" data-search="tb_user_addresses recipient_phone varchar(25)  teléfono receptor.">
+            <td class="muted">5</td>
+            <td><code class="colname">recipient_phone</code></td>
+            <td><span class="type type-str">VARCHAR(25)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Teléfono receptor.</td>
+          </tr><tr class="data-row" data-table="tb_user_addresses" data-search="tb_user_addresses delivery_instructions varchar(500)  instrucciones de entrega.">
+            <td class="muted">6</td>
+            <td><code class="colname">delivery_instructions</code></td>
+            <td><span class="type type-str">VARCHAR(500)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Instrucciones de entrega.</td>
+          </tr><tr class="data-row" data-table="tb_user_addresses" data-search="tb_user_addresses latitude decimal(10,7)  latitud.">
+            <td class="muted">7</td>
+            <td><code class="colname">latitude</code></td>
+            <td><span class="type type-money">DECIMAL(10,7)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Latitud.</td>
+          </tr><tr class="data-row" data-table="tb_user_addresses" data-search="tb_user_addresses longitude decimal(10,7)  longitud.">
+            <td class="muted">8</td>
+            <td><code class="colname">longitude</code></td>
+            <td><span class="type type-money">DECIMAL(10,7)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Longitud.</td>
+          </tr><tr class="data-row" data-table="tb_user_addresses" data-search="tb_user_addresses is_default tinyint(1)  dirección por defecto.">
+            <td class="muted">9</td>
+            <td><code class="colname">is_default</code></td>
+            <td><span class="type type-num">TINYINT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">0</code></td>
+            <td>Dirección por defecto.</td>
+          </tr><tr class="data-row" data-table="tb_user_addresses" data-search="tb_user_addresses status bit(1)  estado.">
+            <td class="muted">10</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">b&#x27;1&#x27;</code></td>
+            <td>Estado.</td>
+          </tr><tr class="data-row" data-table="tb_user_addresses" data-search="tb_user_addresses creation_date datetime  creación.">
+            <td class="muted">11</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr><tr class="data-row" data-table="tb_user_addresses" data-search="tb_user_addresses last_update datetime  actualización.">
+            <td class="muted">12</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Actualización.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tbd_address_components" data-table="tbd_address_components">
+      <div class="table-card-header">
+        <div>
+          <h2>tbd_address_components</h2>
+          <p class="table-desc">Componentes normalizados de una dirección (calle, colonia, CP, etc.).</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">8 columnas</span>
+          <span class="pill pill-fk">2 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> address_ID -&gt; tb_user_addresses.ID<br>(address_ID,address_sup_ID) -&gt; tbd_address_components(address_ID,ID) (auto-FK jerárquica)</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tbd_address_components" data-search="tbd_address_components id bigint unsigned pk pk componente.">
+            <td class="muted">1</td>
+            <td><code class="colname">ID</code></td>
+            <td><span class="type type-num">BIGINT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>PK componente.</td>
+          </tr><tr class="data-row" data-table="tbd_address_components" data-search="tbd_address_components address_id bigint unsigned fk dirección padre.">
+            <td class="muted">2</td>
+            <td><code class="colname">address_ID</code></td>
+            <td><span class="type type-num">BIGINT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Dirección padre.</td>
+          </tr><tr class="data-row" data-table="tbd_address_components" data-search="tbd_address_components value varchar(255)  valor del componente.">
+            <td class="muted">3</td>
+            <td><code class="colname">value</code></td>
+            <td><span class="type type-str">VARCHAR(255)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Valor del componente.</td>
+          </tr><tr class="data-row" data-table="tbd_address_components" data-search="tbd_address_components component_type varchar(50)  tipo (street, city, zip...).">
+            <td class="muted">4</td>
+            <td><code class="colname">component_type</code></td>
+            <td><span class="type type-str">VARCHAR(50)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Tipo (street, city, zip...).</td>
+          </tr><tr class="data-row" data-table="tbd_address_components" data-search="tbd_address_components status bit(1)  estado.">
+            <td class="muted">5</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">b&#x27;1&#x27;</code></td>
+            <td>Estado.</td>
+          </tr><tr class="data-row" data-table="tbd_address_components" data-search="tbd_address_components address_sup_id bigint unsigned fk componente padre (jerarquía).">
+            <td class="muted">6</td>
+            <td><code class="colname">address_sup_ID</code></td>
+            <td><span class="type type-num">BIGINT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Componente padre (jerarquía).</td>
+          </tr><tr class="data-row" data-table="tbd_address_components" data-search="tbd_address_components creation_date datetime  creación.">
+            <td class="muted">7</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr><tr class="data-row" data-table="tbd_address_components" data-search="tbd_address_components last_update datetime  actualización.">
+            <td class="muted">8</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Actualización.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tbc_categories" data-table="tbc_categories">
+      <div class="table-card-header">
+        <div>
+          <h2>tbc_categories</h2>
+          <p class="table-desc">Catálogo de categorías de productos (soporta jerarquía).</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">7 columnas</span>
+          <span class="pill pill-fk">1 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> sup_id_category -&gt; tbc_categories.id (jerarquía lógica)</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tbc_categories" data-search="tbc_categories id int unsigned pk identificador (minúscula por especificación).">
+            <td class="muted">1</td>
+            <td><code class="colname">id</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>Identificador (minúscula por especificación).</td>
+          </tr><tr class="data-row" data-table="tbc_categories" data-search="tbc_categories name varchar(120)  nombre de categoría.">
+            <td class="muted">2</td>
+            <td><code class="colname">name</code></td>
+            <td><span class="type type-str">VARCHAR(120)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Nombre de categoría.</td>
+          </tr><tr class="data-row" data-table="tbc_categories" data-search="tbc_categories description text  descripción.">
+            <td class="muted">3</td>
+            <td><code class="colname">description</code></td>
+            <td><span class="type type-str">TEXT</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Descripción.</td>
+          </tr><tr class="data-row" data-table="tbc_categories" data-search="tbc_categories sup_id_category int unsigned fk(log) categoría padre (jerarquía).">
+            <td class="muted">4</td>
+            <td><code class="colname">sup_id_category</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-other">FK(log)</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Categoría padre (jerarquía).</td>
+          </tr><tr class="data-row" data-table="tbc_categories" data-search="tbc_categories status bit(1)  estado.">
+            <td class="muted">5</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Estado.</td>
+          </tr><tr class="data-row" data-table="tbc_categories" data-search="tbc_categories creation_date datetime  creación.">
+            <td class="muted">6</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Creación.</td>
+          </tr><tr class="data-row" data-table="tbc_categories" data-search="tbc_categories last_update datetime  actualización.">
+            <td class="muted">7</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Actualización.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tb_products" data-table="tb_products">
+      <div class="table-card-header">
+        <div>
+          <h2>tb_products</h2>
+          <p class="table-desc">Catálogo maestro de productos.</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">9 columnas</span>
+          <span class="pill pill-fk">0 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> <span class="muted">Sin FK</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tb_products" data-search="tb_products id int unsigned pk identificador (mayúscula por especificación).">
+            <td class="muted">1</td>
+            <td><code class="colname">ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>Identificador (mayúscula por especificación).</td>
+          </tr><tr class="data-row" data-table="tb_products" data-search="tb_products sku varchar(50) uq sku único.">
+            <td class="muted">2</td>
+            <td><code class="colname">SKU</code></td>
+            <td><span class="type type-str">VARCHAR(50)</span></td>
+            <td><span class="badge badge-uq">UQ</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>SKU único.</td>
+          </tr><tr class="data-row" data-table="tb_products" data-search="tb_products name varchar(250)  nombre del producto.">
+            <td class="muted">3</td>
+            <td><code class="colname">name</code></td>
+            <td><span class="type type-str">VARCHAR(250)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Nombre del producto.</td>
+          </tr><tr class="data-row" data-table="tb_products" data-search="tb_products description text  descripción.">
+            <td class="muted">4</td>
+            <td><code class="colname">description</code></td>
+            <td><span class="type type-str">TEXT</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Descripción.</td>
+          </tr><tr class="data-row" data-table="tb_products" data-search="tb_products current_price decimal(10,2)  precio vigente.">
+            <td class="muted">5</td>
+            <td><code class="colname">current_price</code></td>
+            <td><span class="type type-money">DECIMAL(10,2)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">0.00</code></td>
+            <td>Precio vigente.</td>
+          </tr><tr class="data-row" data-table="tb_products" data-search="tb_products current_stock int unsigned  stock disponible.">
+            <td class="muted">6</td>
+            <td><code class="colname">current_stock</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">0</code></td>
+            <td>Stock disponible.</td>
+          </tr><tr class="data-row" data-table="tb_products" data-search="tb_products status bit(1)  estado.">
+            <td class="muted">7</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">b&#x27;1&#x27;</code></td>
+            <td>Estado.</td>
+          </tr><tr class="data-row" data-table="tb_products" data-search="tb_products creation_date datetime  creación.">
+            <td class="muted">8</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr><tr class="data-row" data-table="tb_products" data-search="tb_products last_update datetime  actualización.">
+            <td class="muted">9</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Actualización.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tbd_products_categories" data-table="tbd_products_categories">
+      <div class="table-card-header">
+        <div>
+          <h2>tbd_products_categories</h2>
+          <p class="table-desc">Relación N:M entre productos y categorías.</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">5 columnas</span>
+          <span class="pill pill-fk">2 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> product_ID -&gt; tb_products.ID<br>category_ID -&gt; tbc_categories.id</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tbd_products_categories" data-search="tbd_products_categories product_id int unsigned pk/fk producto.">
+            <td class="muted">1</td>
+            <td><code class="colname">product_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span> <span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Producto.</td>
+          </tr><tr class="data-row" data-table="tbd_products_categories" data-search="tbd_products_categories category_id int unsigned pk/fk categoría.">
+            <td class="muted">2</td>
+            <td><code class="colname">category_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span> <span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Categoría.</td>
+          </tr><tr class="data-row" data-table="tbd_products_categories" data-search="tbd_products_categories status bit(1)  estado.">
+            <td class="muted">3</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Estado.</td>
+          </tr><tr class="data-row" data-table="tbd_products_categories" data-search="tbd_products_categories creation_date datetime  creación.">
+            <td class="muted">4</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Creación.</td>
+          </tr><tr class="data-row" data-table="tbd_products_categories" data-search="tbd_products_categories last_update datetime  actualización.">
+            <td class="muted">5</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Actualización.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tbd_products_users_providers" data-table="tbd_products_users_providers">
+      <div class="table-card-header">
+        <div>
+          <h2>tbd_products_users_providers</h2>
+          <p class="table-desc">Relación producto-proveedor (quién ofrece qué producto).</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">7 columnas</span>
+          <span class="pill pill-fk">2 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> user_ID -&gt; tb_users.ID<br>product_ID -&gt; tb_products.ID</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tbd_products_users_providers" data-search="tbd_products_users_providers user_id int pk/fk proveedor (usuario).">
+            <td class="muted">1</td>
+            <td><code class="colname">user_ID</code></td>
+            <td><span class="type type-num">INT</span></td>
+            <td><span class="badge badge-pk">PK</span> <span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Proveedor (usuario).</td>
+          </tr><tr class="data-row" data-table="tbd_products_users_providers" data-search="tbd_products_users_providers product_id int unsigned pk/fk producto ofrecido.">
+            <td class="muted">2</td>
+            <td><code class="colname">product_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span> <span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Producto ofrecido.</td>
+          </tr><tr class="data-row" data-table="tbd_products_users_providers" data-search="tbd_products_users_providers type_ownership enum  owner/reseller/distributor.">
+            <td class="muted">3</td>
+            <td><code class="colname">type_ownership</code></td>
+            <td><span class="type type-enum">ENUM</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Owner/Reseller/Distributor.</td>
+          </tr><tr class="data-row" data-table="tbd_products_users_providers" data-search="tbd_products_users_providers status bit(1)  estado.">
+            <td class="muted">4</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">b&#x27;1&#x27;</code></td>
+            <td>Estado.</td>
+          </tr><tr class="data-row" data-table="tbd_products_users_providers" data-search="tbd_products_users_providers available_date datetime  fecha de disponibilidad.">
+            <td class="muted">5</td>
+            <td><code class="colname">available_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Fecha de disponibilidad.</td>
+          </tr><tr class="data-row" data-table="tbd_products_users_providers" data-search="tbd_products_users_providers creation_date datetime  creación.">
+            <td class="muted">6</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr><tr class="data-row" data-table="tbd_products_users_providers" data-search="tbd_products_users_providers last_update datetime  actualización.">
+            <td class="muted">7</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Actualización.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tbd_users_wishlist_products" data-table="tbd_users_wishlist_products">
+      <div class="table-card-header">
+        <div>
+          <h2>tbd_users_wishlist_products</h2>
+          <p class="table-desc">Wishlist de productos por usuario (N:M).</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">5 columnas</span>
+          <span class="pill pill-fk">2 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> user_ID -&gt; tb_users.ID<br>product_ID -&gt; tb_products.ID</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tbd_users_wishlist_products" data-search="tbd_users_wishlist_products user_id int pk/fk usuario.">
+            <td class="muted">1</td>
+            <td><code class="colname">user_ID</code></td>
+            <td><span class="type type-num">INT</span></td>
+            <td><span class="badge badge-pk">PK</span> <span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Usuario.</td>
+          </tr><tr class="data-row" data-table="tbd_users_wishlist_products" data-search="tbd_users_wishlist_products product_id int unsigned pk/fk producto deseado.">
+            <td class="muted">2</td>
+            <td><code class="colname">product_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span> <span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Producto deseado.</td>
+          </tr><tr class="data-row" data-table="tbd_users_wishlist_products" data-search="tbd_users_wishlist_products status bit(1)  estado.">
+            <td class="muted">3</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">b&#x27;1&#x27;</code></td>
+            <td>Estado.</td>
+          </tr><tr class="data-row" data-table="tbd_users_wishlist_products" data-search="tbd_users_wishlist_products creation_date datetime  creación.">
+            <td class="muted">4</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr><tr class="data-row" data-table="tbd_users_wishlist_products" data-search="tbd_users_wishlist_products last_update datetime  actualización.">
+            <td class="muted">5</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Actualización.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tb_carts" data-table="tb_carts">
+      <div class="table-card-header">
+        <div>
+          <h2>tb_carts</h2>
+          <p class="table-desc">Carrito de compras por usuario (1:1).</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">5 columnas</span>
+          <span class="pill pill-fk">1 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> user_ID -&gt; tb_users.ID</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tb_carts" data-search="tb_carts id int unsigned pk pk carrito.">
+            <td class="muted">1</td>
+            <td><code class="colname">ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>PK carrito.</td>
+          </tr><tr class="data-row" data-table="tb_carts" data-search="tb_carts user_id int fk/uq usuario dueño (único).">
+            <td class="muted">2</td>
+            <td><code class="colname">user_ID</code></td>
+            <td><span class="type type-num">INT</span></td>
+            <td><span class="badge badge-fk">FK</span> <span class="badge badge-uq">UQ</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Usuario dueño (único).</td>
+          </tr><tr class="data-row" data-table="tb_carts" data-search="tb_carts status bit(1)  estado.">
+            <td class="muted">3</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">b&#x27;1&#x27;</code></td>
+            <td>Estado.</td>
+          </tr><tr class="data-row" data-table="tb_carts" data-search="tb_carts creation_date datetime  creación.">
+            <td class="muted">4</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr><tr class="data-row" data-table="tb_carts" data-search="tb_carts last_update datetime  actualización.">
+            <td class="muted">5</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Actualización.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tbd_cart_items" data-table="tbd_cart_items">
+      <div class="table-card-header">
+        <div>
+          <h2>tbd_cart_items</h2>
+          <p class="table-desc">Ítems dentro del carrito (producto + proveedor + cantidad).</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">5 columnas</span>
+          <span class="pill pill-fk">3 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> cart_ID -&gt; tb_carts.ID<br>provider_ID -&gt; tbd_products_users_providers.user_ID<br>product_ID -&gt; tbd_products_users_providers.product_ID</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tbd_cart_items" data-search="tbd_cart_items cart_id int unsigned pk/fk carrito.">
+            <td class="muted">1</td>
+            <td><code class="colname">cart_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span> <span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Carrito.</td>
+          </tr><tr class="data-row" data-table="tbd_cart_items" data-search="tbd_cart_items provider_id int pk/fk proveedor.">
+            <td class="muted">2</td>
+            <td><code class="colname">provider_ID</code></td>
+            <td><span class="type type-num">INT</span></td>
+            <td><span class="badge badge-pk">PK</span> <span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Proveedor.</td>
+          </tr><tr class="data-row" data-table="tbd_cart_items" data-search="tbd_cart_items product_id int unsigned pk/fk producto.">
+            <td class="muted">3</td>
+            <td><code class="colname">product_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span> <span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Producto.</td>
+          </tr><tr class="data-row" data-table="tbd_cart_items" data-search="tbd_cart_items quantity int unsigned  cantidad.">
+            <td class="muted">4</td>
+            <td><code class="colname">quantity</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">1</code></td>
+            <td>Cantidad.</td>
+          </tr><tr class="data-row" data-table="tbd_cart_items" data-search="tbd_cart_items creation_date datetime  creación.">
+            <td class="muted">5</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tb_orders" data-table="tb_orders">
+      <div class="table-card-header">
+        <div>
+          <h2>tb_orders</h2>
+          <p class="table-desc">Órdenes de compra (cabecera).</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">11 columnas</span>
+          <span class="pill pill-fk">2 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> buyer_ID -&gt; tb_users.ID<br>address_ID -&gt; tb_user_addresses.ID</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tb_orders" data-search="tb_orders id int unsigned pk identificador (mayúscula por especificación).">
+            <td class="muted">1</td>
+            <td><code class="colname">ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>Identificador (mayúscula por especificación).</td>
+          </tr><tr class="data-row" data-table="tb_orders" data-search="tb_orders buyer_id int fk comprador (tb_users.id).">
+            <td class="muted">2</td>
+            <td><code class="colname">buyer_ID</code></td>
+            <td><span class="type type-num">INT</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Comprador (tb_users.ID).</td>
+          </tr><tr class="data-row" data-table="tb_orders" data-search="tb_orders address_id bigint unsigned fk dirección de envío.">
+            <td class="muted">3</td>
+            <td><code class="colname">address_ID</code></td>
+            <td><span class="type type-num">BIGINT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Dirección de envío.</td>
+          </tr><tr class="data-row" data-table="tb_orders" data-search="tb_orders order_number varchar(50) uq folio único.">
+            <td class="muted">4</td>
+            <td><code class="colname">order_number</code></td>
+            <td><span class="type type-str">VARCHAR(50)</span></td>
+            <td><span class="badge badge-uq">UQ</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Folio único.</td>
+          </tr><tr class="data-row" data-table="tb_orders" data-search="tb_orders subtotal decimal(12,2)  subtotal.">
+            <td class="muted">5</td>
+            <td><code class="colname">subtotal</code></td>
+            <td><span class="type type-money">DECIMAL(12,2)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">0.00</code></td>
+            <td>Subtotal.</td>
+          </tr><tr class="data-row" data-table="tb_orders" data-search="tb_orders shipping_total decimal(12,2)  costo de envío.">
+            <td class="muted">6</td>
+            <td><code class="colname">shipping_total</code></td>
+            <td><span class="type type-money">DECIMAL(12,2)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">0.00</code></td>
+            <td>Costo de envío.</td>
+          </tr><tr class="data-row" data-table="tb_orders" data-search="tb_orders total_amount decimal(12,2)  total.">
+            <td class="muted">7</td>
+            <td><code class="colname">total_amount</code></td>
+            <td><span class="type type-money">DECIMAL(12,2)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">0.00</code></td>
+            <td>Total.</td>
+          </tr><tr class="data-row" data-table="tb_orders" data-search="tb_orders order_status enum  pending/processing/shipped/delivered/cancelled.">
+            <td class="muted">8</td>
+            <td><code class="colname">order_status</code></td>
+            <td><span class="type type-enum">ENUM</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">&#x27;Pending&#x27;</code></td>
+            <td>Pending/Processing/Shipped/Delivered/Cancelled.</td>
+          </tr><tr class="data-row" data-table="tb_orders" data-search="tb_orders status bit(1)  estado registro.">
+            <td class="muted">9</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">b&#x27;1&#x27;</code></td>
+            <td>Estado registro.</td>
+          </tr><tr class="data-row" data-table="tb_orders" data-search="tb_orders creation_date datetime  creación.">
+            <td class="muted">10</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr><tr class="data-row" data-table="tb_orders" data-search="tb_orders last_update datetime  actualización.">
+            <td class="muted">11</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Actualización.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tbd_order_items" data-table="tbd_order_items">
+      <div class="table-card-header">
+        <div>
+          <h2>tbd_order_items</h2>
+          <p class="table-desc">Detalle de productos por orden.</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">9 columnas</span>
+          <span class="pill pill-fk">3 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> seller_order_ID -&gt; tb_orders.ID (CASCADE)<br>product_ID -&gt; tbd_products_users_providers.product_ID<br>provider_ID -&gt; tbd_products_users_providers.user_ID</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tbd_order_items" data-search="tbd_order_items id int unsigned pk pk ítem.">
+            <td class="muted">1</td>
+            <td><code class="colname">ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>PK ítem.</td>
+          </tr><tr class="data-row" data-table="tbd_order_items" data-search="tbd_order_items seller_order_id int unsigned fk orden padre.">
+            <td class="muted">2</td>
+            <td><code class="colname">seller_order_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Orden padre.</td>
+          </tr><tr class="data-row" data-table="tbd_order_items" data-search="tbd_order_items product_id int unsigned fk producto.">
+            <td class="muted">3</td>
+            <td><code class="colname">product_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Producto.</td>
+          </tr><tr class="data-row" data-table="tbd_order_items" data-search="tbd_order_items provider_id int fk proveedor.">
+            <td class="muted">4</td>
+            <td><code class="colname">provider_ID</code></td>
+            <td><span class="type type-num">INT</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Proveedor.</td>
+          </tr><tr class="data-row" data-table="tbd_order_items" data-search="tbd_order_items product_name varchar(255)  nombre snapshot.">
+            <td class="muted">5</td>
+            <td><code class="colname">product_name</code></td>
+            <td><span class="type type-str">VARCHAR(255)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Nombre snapshot.</td>
+          </tr><tr class="data-row" data-table="tbd_order_items" data-search="tbd_order_items quantity int unsigned  cantidad.">
+            <td class="muted">6</td>
+            <td><code class="colname">quantity</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Cantidad.</td>
+          </tr><tr class="data-row" data-table="tbd_order_items" data-search="tbd_order_items unit_price decimal(12,2)  precio unitario.">
+            <td class="muted">7</td>
+            <td><code class="colname">unit_price</code></td>
+            <td><span class="type type-money">DECIMAL(12,2)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Precio unitario.</td>
+          </tr><tr class="data-row" data-table="tbd_order_items" data-search="tbd_order_items subtotal decimal(12,2) gen subtotal calculado (stored).">
+            <td class="muted">8</td>
+            <td><code class="colname">subtotal</code></td>
+            <td><span class="type type-money">DECIMAL(12,2)</span></td>
+            <td><span class="badge badge-gen">GEN</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">qty*price</code></td>
+            <td>Subtotal calculado (STORED).</td>
+          </tr><tr class="data-row" data-table="tbd_order_items" data-search="tbd_order_items creation_date datetime  creación.">
+            <td class="muted">9</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tbc_payment_methods_types" data-table="tbc_payment_methods_types">
+      <div class="table-card-header">
+        <div>
+          <h2>tbc_payment_methods_types</h2>
+          <p class="table-desc">Catálogo de tipos de método de pago.</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">6 columnas</span>
+          <span class="pill pill-fk">0 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> <span class="muted">Sin FK</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tbc_payment_methods_types" data-search="tbc_payment_methods_types id int unsigned pk pk tipo.">
+            <td class="muted">1</td>
+            <td><code class="colname">ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>PK tipo.</td>
+          </tr><tr class="data-row" data-table="tbc_payment_methods_types" data-search="tbc_payment_methods_types code varchar(30)  código (card, cash...).">
+            <td class="muted">2</td>
+            <td><code class="colname">code</code></td>
+            <td><span class="type type-str">VARCHAR(30)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Código (CARD, CASH...).</td>
+          </tr><tr class="data-row" data-table="tbc_payment_methods_types" data-search="tbc_payment_methods_types description text  descripción.">
+            <td class="muted">3</td>
+            <td><code class="colname">description</code></td>
+            <td><span class="type type-str">TEXT</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Descripción.</td>
+          </tr><tr class="data-row" data-table="tbc_payment_methods_types" data-search="tbc_payment_methods_types status bit(1)  estado.">
+            <td class="muted">4</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">b&#x27;1&#x27;</code></td>
+            <td>Estado.</td>
+          </tr><tr class="data-row" data-table="tbc_payment_methods_types" data-search="tbc_payment_methods_types creation_date datetime  creación.">
+            <td class="muted">5</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr><tr class="data-row" data-table="tbc_payment_methods_types" data-search="tbc_payment_methods_types last_update datetime  actualización.">
+            <td class="muted">6</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Actualización.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tb_payment_methods" data-table="tb_payment_methods">
+      <div class="table-card-header">
+        <div>
+          <h2>tb_payment_methods</h2>
+          <p class="table-desc">Métodos de pago disponibles (instancias).</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">7 columnas</span>
+          <span class="pill pill-fk">1 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> payment_method_type_ID -&gt; tbc_payment_methods_types.ID</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tb_payment_methods" data-search="tb_payment_methods id int unsigned pk pk método.">
+            <td class="muted">1</td>
+            <td><code class="colname">ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>PK método.</td>
+          </tr><tr class="data-row" data-table="tb_payment_methods" data-search="tb_payment_methods payment_method_type_id int unsigned fk tipo de método.">
+            <td class="muted">2</td>
+            <td><code class="colname">payment_method_type_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Tipo de método.</td>
+          </tr><tr class="data-row" data-table="tb_payment_methods" data-search="tb_payment_methods name varchar(100)  nombre.">
+            <td class="muted">3</td>
+            <td><code class="colname">name</code></td>
+            <td><span class="type type-str">VARCHAR(100)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Nombre.</td>
+          </tr><tr class="data-row" data-table="tb_payment_methods" data-search="tb_payment_methods provider varchar(100)  proveedor/procesador.">
+            <td class="muted">4</td>
+            <td><code class="colname">provider</code></td>
+            <td><span class="type type-str">VARCHAR(100)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Proveedor/procesador.</td>
+          </tr><tr class="data-row" data-table="tb_payment_methods" data-search="tb_payment_methods status bit(1)  estado.">
+            <td class="muted">5</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">b&#x27;1&#x27;</code></td>
+            <td>Estado.</td>
+          </tr><tr class="data-row" data-table="tb_payment_methods" data-search="tb_payment_methods creation_date datetime  creación.">
+            <td class="muted">6</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr><tr class="data-row" data-table="tb_payment_methods" data-search="tb_payment_methods last_update datetime  actualización.">
+            <td class="muted">7</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Actualización.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tbd_user_payment_methods" data-table="tbd_user_payment_methods">
+      <div class="table-card-header">
+        <div>
+          <h2>tbd_user_payment_methods</h2>
+          <p class="table-desc">Métodos de pago tokenizados guardados por usuario.</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">11 columnas</span>
+          <span class="pill pill-fk">2 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> user_ID -&gt; tb_users.ID<br>payment_method_type_ID -&gt; tbc_payment_methods_types.ID</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tbd_user_payment_methods" data-search="tbd_user_payment_methods id bigint unsigned pk pk.">
+            <td class="muted">1</td>
+            <td><code class="colname">ID</code></td>
+            <td><span class="type type-num">BIGINT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>PK.</td>
+          </tr><tr class="data-row" data-table="tbd_user_payment_methods" data-search="tbd_user_payment_methods user_id int fk usuario dueño.">
+            <td class="muted">2</td>
+            <td><code class="colname">user_ID</code></td>
+            <td><span class="type type-num">INT</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Usuario dueño.</td>
+          </tr><tr class="data-row" data-table="tbd_user_payment_methods" data-search="tbd_user_payment_methods payment_method_type_id int unsigned fk tipo de método.">
+            <td class="muted">3</td>
+            <td><code class="colname">payment_method_type_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Tipo de método.</td>
+          </tr><tr class="data-row" data-table="tbd_user_payment_methods" data-search="tbd_user_payment_methods provider varchar(60)  proveedor (stripe, paypal...).">
+            <td class="muted">4</td>
+            <td><code class="colname">provider</code></td>
+            <td><span class="type type-str">VARCHAR(60)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Proveedor (Stripe, PayPal...).</td>
+          </tr><tr class="data-row" data-table="tbd_user_payment_methods" data-search="tbd_user_payment_methods provider_method_ref varchar(255) uq* referencia tokenizada en proveedor.">
+            <td class="muted">5</td>
+            <td><code class="colname">provider_method_ref</code></td>
+            <td><span class="type type-str">VARCHAR(255)</span></td>
+            <td><span class="badge badge-uq">UQ*</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Referencia tokenizada en proveedor.</td>
+          </tr><tr class="data-row" data-table="tbd_user_payment_methods" data-search="tbd_user_payment_methods label varchar(100)  etiqueta amigable.">
+            <td class="muted">6</td>
+            <td><code class="colname">label</code></td>
+            <td><span class="type type-str">VARCHAR(100)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Etiqueta amigable.</td>
+          </tr><tr class="data-row" data-table="tbd_user_payment_methods" data-search="tbd_user_payment_methods last_four char(4)  últimos 4 dígitos.">
+            <td class="muted">7</td>
+            <td><code class="colname">last_four</code></td>
+            <td><span class="type type-str">CHAR(4)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Últimos 4 dígitos.</td>
+          </tr><tr class="data-row" data-table="tbd_user_payment_methods" data-search="tbd_user_payment_methods is_default tinyint(1)  predeterminado.">
+            <td class="muted">8</td>
+            <td><code class="colname">is_default</code></td>
+            <td><span class="type type-num">TINYINT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">0</code></td>
+            <td>Predeterminado.</td>
+          </tr><tr class="data-row" data-table="tbd_user_payment_methods" data-search="tbd_user_payment_methods status bit(1)  estado.">
+            <td class="muted">9</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">b&#x27;1&#x27;</code></td>
+            <td>Estado.</td>
+          </tr><tr class="data-row" data-table="tbd_user_payment_methods" data-search="tbd_user_payment_methods creation_date datetime  creación.">
+            <td class="muted">10</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr><tr class="data-row" data-table="tbd_user_payment_methods" data-search="tbd_user_payment_methods last_update datetime  actualización.">
+            <td class="muted">11</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Actualización.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tb_payments" data-table="tb_payments">
+      <div class="table-card-header">
+        <div>
+          <h2>tb_payments</h2>
+          <p class="table-desc">Pagos aplicados a una orden.</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">10 columnas</span>
+          <span class="pill pill-fk">2 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> order_ID -&gt; tb_orders.ID<br>payment_method_ID -&gt; tb_payment_methods.ID</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tb_payments" data-search="tb_payments id int unsigned pk pk pago.">
+            <td class="muted">1</td>
+            <td><code class="colname">ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>PK pago.</td>
+          </tr><tr class="data-row" data-table="tb_payments" data-search="tb_payments order_id int unsigned fk orden pagada.">
+            <td class="muted">2</td>
+            <td><code class="colname">order_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Orden pagada.</td>
+          </tr><tr class="data-row" data-table="tb_payments" data-search="tb_payments payment_method_id int unsigned fk método usado.">
+            <td class="muted">3</td>
+            <td><code class="colname">payment_method_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Método usado.</td>
+          </tr><tr class="data-row" data-table="tb_payments" data-search="tb_payments amount decimal(12,2)  monto.">
+            <td class="muted">4</td>
+            <td><code class="colname">amount</code></td>
+            <td><span class="type type-money">DECIMAL(12,2)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Monto.</td>
+          </tr><tr class="data-row" data-table="tb_payments" data-search="tb_payments currency varchar(10)  moneda.">
+            <td class="muted">5</td>
+            <td><code class="colname">currency</code></td>
+            <td><span class="type type-str">VARCHAR(10)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">&#x27;MXN&#x27;</code></td>
+            <td>Moneda.</td>
+          </tr><tr class="data-row" data-table="tb_payments" data-search="tb_payments payment_status enum  pending/completed/failed/refunded.">
+            <td class="muted">6</td>
+            <td><code class="colname">payment_status</code></td>
+            <td><span class="type type-enum">ENUM</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">&#x27;Pending&#x27;</code></td>
+            <td>Pending/Completed/Failed/Refunded.</td>
+          </tr><tr class="data-row" data-table="tb_payments" data-search="tb_payments payment_date datetime  fecha de pago.">
+            <td class="muted">7</td>
+            <td><code class="colname">payment_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Fecha de pago.</td>
+          </tr><tr class="data-row" data-table="tb_payments" data-search="tb_payments status bit(1)  estado.">
+            <td class="muted">8</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">b&#x27;1&#x27;</code></td>
+            <td>Estado.</td>
+          </tr><tr class="data-row" data-table="tb_payments" data-search="tb_payments creation_date datetime  creación.">
+            <td class="muted">9</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr><tr class="data-row" data-table="tb_payments" data-search="tb_payments last_update datetime  actualización.">
+            <td class="muted">10</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Actualización.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tb_payment_transaction" data-table="tb_payment_transaction">
+      <div class="table-card-header">
+        <div>
+          <h2>tb_payment_transaction</h2>
+          <p class="table-desc">Transacciones de pasarela asociadas a un pago (respuesta JSON).</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">7 columnas</span>
+          <span class="pill pill-fk">1 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> payment_ID -&gt; tb_payments.ID (CASCADE)</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tb_payment_transaction" data-search="tb_payment_transaction id int unsigned pk pk transacción.">
+            <td class="muted">1</td>
+            <td><code class="colname">ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>PK transacción.</td>
+          </tr><tr class="data-row" data-table="tb_payment_transaction" data-search="tb_payment_transaction payment_id int unsigned fk pago padre.">
+            <td class="muted">2</td>
+            <td><code class="colname">payment_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Pago padre.</td>
+          </tr><tr class="data-row" data-table="tb_payment_transaction" data-search="tb_payment_transaction gateway_transaction_id varchar(150)  id en pasarela.">
+            <td class="muted">3</td>
+            <td><code class="colname">gateway_transaction_id</code></td>
+            <td><span class="type type-str">VARCHAR(150)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>ID en pasarela.</td>
+          </tr><tr class="data-row" data-table="tb_payment_transaction" data-search="tb_payment_transaction gateway_status varchar(50)  estado en pasarela.">
+            <td class="muted">4</td>
+            <td><code class="colname">gateway_status</code></td>
+            <td><span class="type type-str">VARCHAR(50)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Estado en pasarela.</td>
+          </tr><tr class="data-row" data-table="tb_payment_transaction" data-search="tb_payment_transaction gateway_response json  respuesta cruda de pasarela.">
+            <td class="muted">5</td>
+            <td><code class="colname">gateway_response</code></td>
+            <td><span class="type type-json">JSON</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Respuesta cruda de pasarela.</td>
+          </tr><tr class="data-row" data-table="tb_payment_transaction" data-search="tb_payment_transaction amount decimal(12,2)  monto.">
+            <td class="muted">6</td>
+            <td><code class="colname">amount</code></td>
+            <td><span class="type type-money">DECIMAL(12,2)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Monto.</td>
+          </tr><tr class="data-row" data-table="tb_payment_transaction" data-search="tb_payment_transaction creation_date datetime  creación.">
+            <td class="muted">7</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tb_shipments" data-table="tb_shipments">
+      <div class="table-card-header">
+        <div>
+          <h2>tb_shipments</h2>
+          <p class="table-desc">Envíos asociados a órdenes.</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">11 columnas</span>
+          <span class="pill pill-fk">1 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> order_ID -&gt; tb_orders.ID</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tb_shipments" data-search="tb_shipments id int unsigned pk pk envío.">
+            <td class="muted">1</td>
+            <td><code class="colname">ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>PK envío.</td>
+          </tr><tr class="data-row" data-table="tb_shipments" data-search="tb_shipments order_id int unsigned fk orden.">
+            <td class="muted">2</td>
+            <td><code class="colname">order_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Orden.</td>
+          </tr><tr class="data-row" data-table="tb_shipments" data-search="tb_shipments carrier varchar(100)  paquetería.">
+            <td class="muted">3</td>
+            <td><code class="colname">carrier</code></td>
+            <td><span class="type type-str">VARCHAR(100)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Paquetería.</td>
+          </tr><tr class="data-row" data-table="tb_shipments" data-search="tb_shipments tracking_number varchar(100)  número de guía.">
+            <td class="muted">4</td>
+            <td><code class="colname">tracking_number</code></td>
+            <td><span class="type type-str">VARCHAR(100)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Número de guía.</td>
+          </tr><tr class="data-row" data-table="tb_shipments" data-search="tb_shipments shipment_status enum  preparing/in transit/out for delivery/delivered/failed.">
+            <td class="muted">5</td>
+            <td><code class="colname">shipment_status</code></td>
+            <td><span class="type type-enum">ENUM</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">&#x27;Preparing&#x27;</code></td>
+            <td>Preparing/In Transit/Out for Delivery/Delivered/Failed.</td>
+          </tr><tr class="data-row" data-table="tb_shipments" data-search="tb_shipments shipped_date datetime  fecha de envío.">
+            <td class="muted">6</td>
+            <td><code class="colname">shipped_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Fecha de envío.</td>
+          </tr><tr class="data-row" data-table="tb_shipments" data-search="tb_shipments estimated_delivery datetime  entrega estimada.">
+            <td class="muted">7</td>
+            <td><code class="colname">estimated_delivery</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Entrega estimada.</td>
+          </tr><tr class="data-row" data-table="tb_shipments" data-search="tb_shipments delivered_date datetime  fecha entrega real.">
+            <td class="muted">8</td>
+            <td><code class="colname">delivered_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Fecha entrega real.</td>
+          </tr><tr class="data-row" data-table="tb_shipments" data-search="tb_shipments status bit(1)  estado.">
+            <td class="muted">9</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">b&#x27;1&#x27;</code></td>
+            <td>Estado.</td>
+          </tr><tr class="data-row" data-table="tb_shipments" data-search="tb_shipments creation_date datetime  creación.">
+            <td class="muted">10</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr><tr class="data-row" data-table="tb_shipments" data-search="tb_shipments last_update datetime  actualización.">
+            <td class="muted">11</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Actualización.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tb_order_cancellations" data-table="tb_order_cancellations">
+      <div class="table-card-header">
+        <div>
+          <h2>tb_order_cancellations</h2>
+          <p class="table-desc">Solicitudes de cancelación de órdenes.</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">8 columnas</span>
+          <span class="pill pill-fk">2 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> order_ID -&gt; tb_orders.ID<br>user_ID -&gt; tb_users.ID</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tb_order_cancellations" data-search="tb_order_cancellations id int unsigned pk pk cancelación.">
+            <td class="muted">1</td>
+            <td><code class="colname">ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>PK cancelación.</td>
+          </tr><tr class="data-row" data-table="tb_order_cancellations" data-search="tb_order_cancellations order_id int unsigned fk orden.">
+            <td class="muted">2</td>
+            <td><code class="colname">order_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Orden.</td>
+          </tr><tr class="data-row" data-table="tb_order_cancellations" data-search="tb_order_cancellations user_id int fk usuario solicitante.">
+            <td class="muted">3</td>
+            <td><code class="colname">user_ID</code></td>
+            <td><span class="type type-num">INT</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Usuario solicitante.</td>
+          </tr><tr class="data-row" data-table="tb_order_cancellations" data-search="tb_order_cancellations reason text  motivo.">
+            <td class="muted">4</td>
+            <td><code class="colname">reason</code></td>
+            <td><span class="type type-str">TEXT</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Motivo.</td>
+          </tr><tr class="data-row" data-table="tb_order_cancellations" data-search="tb_order_cancellations cancellation_status enum  requested/approved/rejected.">
+            <td class="muted">5</td>
+            <td><code class="colname">cancellation_status</code></td>
+            <td><span class="type type-enum">ENUM</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">&#x27;Requested&#x27;</code></td>
+            <td>Requested/Approved/Rejected.</td>
+          </tr><tr class="data-row" data-table="tb_order_cancellations" data-search="tb_order_cancellations status bit(1)  estado.">
+            <td class="muted">6</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">b&#x27;1&#x27;</code></td>
+            <td>Estado.</td>
+          </tr><tr class="data-row" data-table="tb_order_cancellations" data-search="tb_order_cancellations creation_date datetime  creación.">
+            <td class="muted">7</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr><tr class="data-row" data-table="tb_order_cancellations" data-search="tb_order_cancellations last_update datetime  actualización.">
+            <td class="muted">8</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Actualización.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tbd_cancellation_items" data-table="tbd_cancellation_items">
+      <div class="table-card-header">
+        <div>
+          <h2>tbd_cancellation_items</h2>
+          <p class="table-desc">Ítems incluidos en una cancelación.</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">5 columnas</span>
+          <span class="pill pill-fk">2 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> cancellation_ID -&gt; tb_order_cancellations.ID (CASCADE)<br>order_item_ID -&gt; tbd_order_items.ID</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tbd_cancellation_items" data-search="tbd_cancellation_items id int unsigned pk pk.">
+            <td class="muted">1</td>
+            <td><code class="colname">ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>PK.</td>
+          </tr><tr class="data-row" data-table="tbd_cancellation_items" data-search="tbd_cancellation_items cancellation_id int unsigned fk cancelación padre.">
+            <td class="muted">2</td>
+            <td><code class="colname">cancellation_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Cancelación padre.</td>
+          </tr><tr class="data-row" data-table="tbd_cancellation_items" data-search="tbd_cancellation_items order_item_id int unsigned fk ítem de orden.">
+            <td class="muted">3</td>
+            <td><code class="colname">order_item_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Ítem de orden.</td>
+          </tr><tr class="data-row" data-table="tbd_cancellation_items" data-search="tbd_cancellation_items quantity int unsigned  cantidad cancelada.">
+            <td class="muted">4</td>
+            <td><code class="colname">quantity</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Cantidad cancelada.</td>
+          </tr><tr class="data-row" data-table="tbd_cancellation_items" data-search="tbd_cancellation_items creation_date datetime  creación.">
+            <td class="muted">5</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tb_returns" data-table="tb_returns">
+      <div class="table-card-header">
+        <div>
+          <h2>tb_returns</h2>
+          <p class="table-desc">Solicitudes de devolución de órdenes.</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">8 columnas</span>
+          <span class="pill pill-fk">2 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> order_ID -&gt; tb_orders.ID<br>user_ID -&gt; tb_users.ID</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tb_returns" data-search="tb_returns id int unsigned pk pk devolución.">
+            <td class="muted">1</td>
+            <td><code class="colname">ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>PK devolución.</td>
+          </tr><tr class="data-row" data-table="tb_returns" data-search="tb_returns order_id int unsigned fk orden.">
+            <td class="muted">2</td>
+            <td><code class="colname">order_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Orden.</td>
+          </tr><tr class="data-row" data-table="tb_returns" data-search="tb_returns user_id int fk usuario.">
+            <td class="muted">3</td>
+            <td><code class="colname">user_ID</code></td>
+            <td><span class="type type-num">INT</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Usuario.</td>
+          </tr><tr class="data-row" data-table="tb_returns" data-search="tb_returns reason text  motivo.">
+            <td class="muted">4</td>
+            <td><code class="colname">reason</code></td>
+            <td><span class="type type-str">TEXT</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Motivo.</td>
+          </tr><tr class="data-row" data-table="tb_returns" data-search="tb_returns return_status enum  requested/approved/in transit/received/rejected.">
+            <td class="muted">5</td>
+            <td><code class="colname">return_status</code></td>
+            <td><span class="type type-enum">ENUM</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">&#x27;Requested&#x27;</code></td>
+            <td>Requested/Approved/In Transit/Received/Rejected.</td>
+          </tr><tr class="data-row" data-table="tb_returns" data-search="tb_returns status bit(1)  estado.">
+            <td class="muted">6</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">b&#x27;1&#x27;</code></td>
+            <td>Estado.</td>
+          </tr><tr class="data-row" data-table="tb_returns" data-search="tb_returns creation_date datetime  creación.">
+            <td class="muted">7</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr><tr class="data-row" data-table="tb_returns" data-search="tb_returns last_update datetime  actualización.">
+            <td class="muted">8</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Actualización.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tbd_return_items" data-table="tbd_return_items">
+      <div class="table-card-header">
+        <div>
+          <h2>tbd_return_items</h2>
+          <p class="table-desc">Ítems incluidos en una devolución.</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">6 columnas</span>
+          <span class="pill pill-fk">2 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> return_ID -&gt; tb_returns.ID (CASCADE)<br>order_item_ID -&gt; tbd_order_items.ID</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tbd_return_items" data-search="tbd_return_items id int unsigned pk pk.">
+            <td class="muted">1</td>
+            <td><code class="colname">ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>PK.</td>
+          </tr><tr class="data-row" data-table="tbd_return_items" data-search="tbd_return_items return_id int unsigned fk devolución padre.">
+            <td class="muted">2</td>
+            <td><code class="colname">return_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Devolución padre.</td>
+          </tr><tr class="data-row" data-table="tbd_return_items" data-search="tbd_return_items order_item_id int unsigned fk ítem de orden.">
+            <td class="muted">3</td>
+            <td><code class="colname">order_item_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Ítem de orden.</td>
+          </tr><tr class="data-row" data-table="tbd_return_items" data-search="tbd_return_items quantity int unsigned  cantidad devuelta.">
+            <td class="muted">4</td>
+            <td><code class="colname">quantity</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Cantidad devuelta.</td>
+          </tr><tr class="data-row" data-table="tbd_return_items" data-search="tbd_return_items condition_notes varchar(255)  notas de condición.">
+            <td class="muted">5</td>
+            <td><code class="colname">condition_notes</code></td>
+            <td><span class="type type-str">VARCHAR(255)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Notas de condición.</td>
+          </tr><tr class="data-row" data-table="tbd_return_items" data-search="tbd_return_items creation_date datetime  creación.">
+            <td class="muted">6</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tb_refunds" data-table="tb_refunds">
+      <div class="table-card-header">
+        <div>
+          <h2>tb_refunds</h2>
+          <p class="table-desc">Reembolsos asociados a pagos/cancelaciones/devoluciones.</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">11 columnas</span>
+          <span class="pill pill-fk">3 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> payment_ID -&gt; tb_payments.ID<br>return_ID -&gt; tb_returns.ID<br>cancellation_ID -&gt; tb_order_cancellations.ID</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tb_refunds" data-search="tb_refunds id int unsigned pk pk reembolso.">
+            <td class="muted">1</td>
+            <td><code class="colname">ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>PK reembolso.</td>
+          </tr><tr class="data-row" data-table="tb_refunds" data-search="tb_refunds payment_id int unsigned fk pago origen.">
+            <td class="muted">2</td>
+            <td><code class="colname">payment_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Pago origen.</td>
+          </tr><tr class="data-row" data-table="tb_refunds" data-search="tb_refunds return_id int unsigned fk devolución relacionada.">
+            <td class="muted">3</td>
+            <td><code class="colname">return_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Devolución relacionada.</td>
+          </tr><tr class="data-row" data-table="tb_refunds" data-search="tb_refunds cancellation_id int unsigned fk cancelación relacionada.">
+            <td class="muted">4</td>
+            <td><code class="colname">cancellation_ID</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-fk">FK</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Cancelación relacionada.</td>
+          </tr><tr class="data-row" data-table="tb_refunds" data-search="tb_refunds amount decimal(12,2)  monto reembolsado.">
+            <td class="muted">5</td>
+            <td><code class="colname">amount</code></td>
+            <td><span class="type type-money">DECIMAL(12,2)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Monto reembolsado.</td>
+          </tr><tr class="data-row" data-table="tb_refunds" data-search="tb_refunds refund_status enum  pending/processed/failed.">
+            <td class="muted">6</td>
+            <td><code class="colname">refund_status</code></td>
+            <td><span class="type type-enum">ENUM</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">&#x27;Pending&#x27;</code></td>
+            <td>Pending/Processed/Failed.</td>
+          </tr><tr class="data-row" data-table="tb_refunds" data-search="tb_refunds refund_reference varchar(150)  referencia.">
+            <td class="muted">7</td>
+            <td><code class="colname">refund_reference</code></td>
+            <td><span class="type type-str">VARCHAR(150)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Referencia.</td>
+          </tr><tr class="data-row" data-table="tb_refunds" data-search="tb_refunds refund_date datetime  fecha de reembolso.">
+            <td class="muted">8</td>
+            <td><code class="colname">refund_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Fecha de reembolso.</td>
+          </tr><tr class="data-row" data-table="tb_refunds" data-search="tb_refunds status bit(1)  estado.">
+            <td class="muted">9</td>
+            <td><code class="colname">status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">b&#x27;1&#x27;</code></td>
+            <td>Estado.</td>
+          </tr><tr class="data-row" data-table="tb_refunds" data-search="tb_refunds creation_date datetime  creación.">
+            <td class="muted">10</td>
+            <td><code class="colname">creation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Creación.</td>
+          </tr><tr class="data-row" data-table="tb_refunds" data-search="tb_refunds last_update datetime  actualización.">
+            <td class="muted">11</td>
+            <td><code class="colname">last_update</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Actualización.</td>
+          </tr></tbody></table></div></section>
+    <section class="table-card" id="tb_logs" data-table="tb_logs">
+      <div class="table-card-header">
+        <div>
+          <h2>tb_logs</h2>
+          <p class="table-desc">Bitácora de auditoría SQL (alimentada por triggers y por la API).</p>
+        </div>
+        <div class="table-meta">
+          <span class="pill">11 columnas</span>
+          <span class="pill pill-fk">0 FK</span>
+        </div>
+      </div>
+      <div class="fk-line"><strong>Llaves foráneas:</strong> <span class="muted">Sin FK</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Columna</th><th>Tipo</th><th>Llave</th><th>Nulo</th><th>Default</th><th>Descripción</th>
+          </tr></thead>
+          <tbody><tr class="data-row" data-table="tb_logs" data-search="tb_logs id int pk pk log (minúscula).">
+            <td class="muted">1</td>
+            <td><code class="colname">id</code></td>
+            <td><span class="type type-num">INT</span></td>
+            <td><span class="badge badge-pk">PK</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">AUTO_INCREMENT</code></td>
+            <td>PK log (minúscula).</td>
+          </tr><tr class="data-row" data-table="tb_logs" data-search="tb_logs category_id int unsigned  categoría relacionada (opcional).">
+            <td class="muted">2</td>
+            <td><code class="colname">category_id</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Categoría relacionada (opcional).</td>
+          </tr><tr class="data-row" data-table="tb_logs" data-search="tb_logs product_id bigint unsigned  producto relacionado (opcional).">
+            <td class="muted">3</td>
+            <td><code class="colname">product_id</code></td>
+            <td><span class="type type-num">BIGINT UNSIGNED</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>Producto relacionado (opcional).</td>
+          </tr><tr class="data-row" data-table="tb_logs" data-search="tb_logs table_name varchar(50)  tabla afectada.">
+            <td class="muted">4</td>
+            <td><code class="colname">table_name</code></td>
+            <td><span class="type type-str">VARCHAR(50)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Tabla afectada.</td>
+          </tr><tr class="data-row" data-table="tb_logs" data-search="tb_logs operation varchar(20)  insert/update/delete/create/read.">
+            <td class="muted">5</td>
+            <td><code class="colname">operation</code></td>
+            <td><span class="type type-str">VARCHAR(20)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>INSERT/UPDATE/DELETE/CREATE/READ.</td>
+          </tr><tr class="data-row" data-table="tb_logs" data-search="tb_logs db_user varchar(100)  usuario de bd/api.">
+            <td class="muted">6</td>
+            <td><code class="colname">db_user</code></td>
+            <td><span class="type type-str">VARCHAR(100)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Usuario de BD/API.</td>
+          </tr><tr class="data-row" data-table="tb_logs" data-search="tb_logs user_id int unsigned  id usuario lógico.">
+            <td class="muted">7</td>
+            <td><code class="colname">user_id</code></td>
+            <td><span class="type type-num">INT UNSIGNED</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>ID usuario lógico.</td>
+          </tr><tr class="data-row" data-table="tb_logs" data-search="tb_logs record_id varchar(150)  id del registro afectado.">
+            <td class="muted">8</td>
+            <td><code class="colname">record_id</code></td>
+            <td><span class="type type-str">VARCHAR(150)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">NULL</code></td>
+            <td>ID del registro afectado.</td>
+          </tr><tr class="data-row" data-table="tb_logs" data-search="tb_logs description text  descripción del evento.">
+            <td class="muted">9</td>
+            <td><code class="colname">description</code></td>
+            <td><span class="type type-str">TEXT</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval"></code></td>
+            <td>Descripción del evento.</td>
+          </tr><tr class="data-row" data-table="tb_logs" data-search="tb_logs operation_date datetime  fecha/hora.">
+            <td class="muted">10</td>
+            <td><code class="colname">operation_date</code></td>
+            <td><span class="type type-date">DATETIME</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-no">NO</td>
+            <td><code class="defval">CURRENT_TIMESTAMP</code></td>
+            <td>Fecha/hora.</td>
+          </tr><tr class="data-row" data-table="tb_logs" data-search="tb_logs operation_status bit(1)  estado de la operación.">
+            <td class="muted">11</td>
+            <td><code class="colname">operation_status</code></td>
+            <td><span class="type type-bool">BIT(1)</span></td>
+            <td><span class="badge badge-none">-</span></td>
+            <td class="null-si">SI</td>
+            <td><code class="defval">b&#x27;1&#x27;</code></td>
+            <td>Estado de la operación.</td>
+          </tr></tbody></table></div></section></main>
+
+<div class="footer">
+  <div class="footer-card">
+    <strong>Notas de fidelidad al despliegue real (PostgreSQL db_test_7b):</strong>
+    <div class="note">
+      <ul style="margin:0;padding-left:18px">
+        <li>La columna identificadora se respeta en <strong>mayúsculas</strong> (<code>"ID"</code>) en <code>tb_users</code>, <code>tb_products</code> y <code>tb_orders</code>; y en <strong>minúsculas</strong> (<code>id</code>) en <code>tbc_categories</code> y <code>tb_logs</code>, tal como existe en el esquema desplegado.</li>
+        <li>Vistas desplegadas: <code>vw_usuarios_publicos</code>, <code>vw_catalogo_productos</code>, <code>vw_resumen_ordenes</code>. Triggers: <code>trg_audit_tb_products</code>, <code>trg_audit_tb_orders</code>, <code>trg_audit_tb_users</code> (función <code>fn_audit_sql_changes()</code>) registran cambios en <code>tb_logs</code>.</li>
+        <li>Roles RBAC nativos de BD: <code>rol_admin</code>, <code>rol_vendedor</code>, <code>rol_comprador</code>, <code>rol_soporte</code>, <code>rol_logistica</code>, <code>rol_auditor</code>, <code>rol_invitado</code>.</li>
+        <li>La API REST (Node/Express, JWT) expone estos recursos bajo <code>/api/auth/*</code>, <code>/api/sql/*</code>, <code>/api/nosql/*</code> y <code>/api/hybrid/*</code> (ver Matriz de Cobertura).</li>
+      </ul>
+    </div>
+    <p style="margin:10px 0 0">Generado para Archify+ · PIVOT · Unidad 3 (Arquitectura Híbrida PostgreSQL + MongoDB) · 2026.</p>
+  </div>
+</div>
+
+<script>
+function applyFilter(){
+  const q = (document.getElementById('q').value||'').toLowerCase().trim();
+  const rows = document.querySelectorAll('.data-row');
+  let visible = 0;
+  rows.forEach(r=>{
+    const hay = r.getAttribute('data-search') || '';
+    const show = !q || hay.indexOf(q) !== -1;
+    r.classList.toggle('hidden', !show);
+    if(show) visible++;
+  });
+  document.querySelectorAll('.table-card').forEach(card=>{
+    const any = card.querySelectorAll('.data-row:not(.hidden)').length;
+    card.classList.toggle('hidden', any === 0);
+  });
+  document.getElementById('statVisible').textContent = visible;
+}
+function filterToTable(name){
+  const q = document.getElementById('q');
+  q.value = name;
+  applyFilter();
+  const el = document.getElementById(name);
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+</script>
+</body>
+</html>
