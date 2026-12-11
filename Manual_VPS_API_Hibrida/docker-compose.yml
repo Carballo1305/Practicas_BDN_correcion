@@ -1,0 +1,25 @@
+services:
+  api_hibrida_aaron_paredes:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: api_hibrida_aaron_paredes
+    restart: unless-stopped
+    ports:
+      - "40039:40039"
+    environment:
+      PORT: 40039
+      PG_HOST: postgres_aaron_paredes
+      PG_PORT: 5432
+      PG_USER: aaron_carballo
+      PG_PASSWORD: "1305"
+      PG_DATABASE: db_test_7b
+      MONGO_URI: "mongodb://admin:admin123@mongo_aaron_paredes:27017/pivot_db?authSource=admin"
+      MONGO_DB: pivot_db
+      JWT_SECRET: "utxj2026"
+    networks:
+      - manualdeinstalacion_default
+
+networks:
+  manualdeinstalacion_default:
+    external: true
