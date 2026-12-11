@@ -4,7 +4,11 @@ const { verifyToken, authorizeRoles } = require('../middleware/auth');
 
 const router = express.Router();
 
-// GET /api/hybrid/product-360/:id - Une ficha relacional (PostgreSQL) + reseñas (MongoDB)
+// ============================================================================
+// 1. CONSULTAS HÍBRIDAS 360 (SQL + NoSQL)
+// ============================================================================
+
+// GET /api/hybrid/product-360/:id
 router.get('/product-360/:id', verifyToken, async (req, res) => {
   try {
     const productId = Number(req.params.id);
@@ -40,7 +44,7 @@ router.get('/product-360/:id', verifyToken, async (req, res) => {
   }
 });
 
-// GET /api/hybrid/user-360/:id - Perfil SQL + Órdenes SQL + Direcciones NoSQL + Tracking NoSQL
+// GET /api/hybrid/user-360/:id
 router.get('/user-360/:id', verifyToken, authorizeRoles('admin', 'soporte', 'auditor', 'comprador'), async (req, res) => {
   try {
     const userId = Number(req.params.id);
@@ -77,7 +81,106 @@ router.get('/user-360/:id', verifyToken, authorizeRoles('admin', 'soporte', 'aud
   }
 });
 
-// POST /api/hybrid/cart/items - Paso 1 de compra: Crea/usa carrito en tb_carts y agrega producto en tbd_cart_items
+// ============================================================================
+// 2. DIRECCIONES DEL COMPRADOR (tb_user_addresses + tbd_address_components + Mongo)
+// ============================================================================
+
+// POST /api/hybrid/addresses
+router.post('/addresses', verifyToken, authorizeRoles('admin', 'comprador'), async (req, res) => {
+  const client = await pgPool.connect();
+  try {
+    const userId = Number(req.body.user_id || req.user.id || 1);
+    const {
+      address_label = 'Casa',
+      recipient_name = 'Cliente UTXJ',
+      recipient_phone = '7641002030',
+      delivery_instructions = 'Entregar en puerta principal',
+      street = 'Av. Universidad Tecnológica 1000',
+      city = 'Xicotepec de Juárez',
+      state = 'Puebla',
+      postal_code = '73080',
+      country = 'México',
+      is_default = true
+    } = req.body || {};
+
+    await client.query('BEGIN');
+
+    if (is_default) {
+      await client.query(`UPDATE tb_user_addresses SET is_default = false WHERE "user_ID" = $1`, [userId]);
+    }
+
+    const addrQ = await client.query(
+      `INSERT INTO tb_user_addresses
+       ("user_ID", address_label, recipient_name, recipient_phone, delivery_instructions, is_default, status, creation_date, last_update)
+       VALUES ($1, $2, $3, $4, $5, $6, 'ACTIVE', NOW(), NOW())
+       RETURNING *`,
+      [userId, address_label, recipient_name, recipient_phone, delivery_instructions, Boolean(is_default)]
+    );
+    const address = addrQ.rows[0];
+
+    const components = [
+      { type: 'STREET', value: street },
+      { type: 'CITY', value: city },
+      { type: 'STATE', value: state },
+      { type: 'POSTAL_CODE', value: postal_code },
+      { type: 'COUNTRY', value: country }
+    ];
+
+    const insertedComponents = [];
+    for (const comp of components) {
+      const cQ = await client.query(
+        `INSERT INTO tbd_address_components ("address_ID", value, component_type, status, creation_date, last_update)
+         VALUES ($1, $2, $3, 'ACTIVE', NOW(), NOW())
+         RETURNING *`,
+        [address.ID, comp.value, comp.type]
+      );
+      insertedComponents.push(cQ.rows[0]);
+    }
+
+    await client.query('COMMIT');
+
+    const db = getMongoDb();
+    const mongoAddr = {
+      pg_user_id: new Int32(userId),
+      pg_address_id: new Int32(Number(address.ID)),
+      label: address_label,
+      full_address: `${street}, ${city}, ${state}, CP ${postal_code}, ${country}`,
+      is_default: Boolean(is_default),
+      updated_at: new Date()
+    };
+    const mongoIns = await db.collection('col_users_adress').insertOne(mongoAddr);
+
+    await registrarAuditoria({
+      operacion: 'CREATE',
+      usuario: req.user.email,
+      rol: req.user.role,
+      ip: req.ip,
+      entidad: 'tb_user_addresses + tbd_address_components',
+      documentoId: String(address.ID),
+      descripcion: `Dirección #${address.ID} registrada para usuario #${userId}`,
+      userId,
+      datosPosteriores: { address, components: insertedComponents }
+    });
+
+    return res.status(201).json({
+      ok: true,
+      message: 'Dirección creada en PostgreSQL (tb_user_addresses + tbd_address_components) y sincronizada en MongoDB',
+      postgresql: { address, components: insertedComponents },
+      mongodb: { _id: mongoIns.insertedId, ...mongoAddr }
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    return res.status(400).json({ ok: false, error: err.message });
+  } finally {
+    client.release();
+  }
+});
+
+// ============================================================================
+// 3. CARRITO DE COMPRAS (tb_carts + tbd_cart_items)
+// ============================================================================
+
+// POST /api/hybrid/cart/items
 router.post('/cart/items', verifyToken, authorizeRoles('admin', 'comprador'), async (req, res) => {
   const client = await pgPool.connect();
   try {
@@ -91,7 +194,6 @@ router.post('/cart/items', verifyToken, authorizeRoles('admin', 'comprador'), as
 
     await client.query('BEGIN');
 
-    // Verificar producto y stock en tb_products
     const prodQ = await client.query(
       `SELECT "ID", "SKU", name, current_price, current_stock FROM tb_products WHERE "ID" = $1`,
       [prodId]
@@ -106,14 +208,12 @@ router.post('/cart/items', verifyToken, authorizeRoles('admin', 'comprador'), as
       return res.status(400).json({ ok: false, error: `Stock insuficiente (disponible: ${product.current_stock})` });
     }
 
-    // Obtener provider_ID válido para ese producto (o fallback a 1)
     const provQ = await client.query(
       `SELECT "user_ID" AS provider_id FROM tbd_products_users_providers WHERE "product_ID" = $1 LIMIT 1`,
       [prodId]
     );
     const providerId = Number(req.body.provider_id || provQ.rows[0]?.provider_id || 1);
 
-    // Buscar carrito ACTIVE del usuario en tb_carts o crear uno nuevo
     let cartQ = await client.query(
       `SELECT * FROM tb_carts WHERE "user_ID" = $1 AND status = 'ACTIVE' ORDER BY "ID" DESC LIMIT 1`,
       [buyerId]
@@ -128,7 +228,6 @@ router.post('/cart/items', verifyToken, authorizeRoles('admin', 'comprador'), as
     }
     const cart = cartQ.rows[0];
 
-    // Insertar o acumular cantidad en tbd_cart_items (PK: cart_ID, provider_ID, product_ID)
     const itemQ = await client.query(
       `INSERT INTO tbd_cart_items ("cart_ID", "provider_ID", "product_ID", quantity, creation_date)
        VALUES ($1, $2, $3, $4, NOW())
@@ -169,7 +268,7 @@ router.post('/cart/items', verifyToken, authorizeRoles('admin', 'comprador'), as
   }
 });
 
-// GET /api/hybrid/cart - Paso 2 de compra: Ver carrito activo y sus ítems en tbd_cart_items
+// GET /api/hybrid/cart
 router.get('/cart', verifyToken, authorizeRoles('admin', 'comprador'), async (req, res) => {
   try {
     const buyerId = Number(req.query.user_id || req.user.id || 1);
@@ -178,7 +277,7 @@ router.get('/cart', verifyToken, authorizeRoles('admin', 'comprador'), async (re
       [buyerId]
     );
     if (cartQ.rows.length === 0) {
-      return res.json({ ok: true, cart: null, items: [], total_estimate: 0 });
+      return res.json({ ok: true, cart: null, items: [], subtotal_estimate: 0 });
     }
     const cart = cartQ.rows[0];
     const itemsQ = await pgPool.query(
@@ -202,29 +301,146 @@ router.get('/cart', verifyToken, authorizeRoles('admin', 'comprador'), async (re
   }
 });
 
-// POST /api/hybrid/checkout - Paso 3 de compra: Convierte tb_carts + tbd_cart_items -> tb_orders + tbd_order_items + tb_payments + tb_shipments + MongoDB tracking
-router.post('/checkout', verifyToken, authorizeRoles('admin', 'comprador'), async (req, res) => {
+// ============================================================================
+// 4. MÉTODOS DE PAGO (tbc_payment_methods_types + tb_payment_methods + tbd_user_payment_methods)
+// ============================================================================
+
+// GET /api/hybrid/payment-methods
+router.get('/payment-methods', verifyToken, async (req, res) => {
+  try {
+    const userId = Number(req.query.user_id || req.user.id || 1);
+    const [typesQ, methodsQ, userMethodsQ] = await Promise.all([
+      pgPool.query(`SELECT * FROM tbc_payment_methods_types ORDER BY "ID" ASC`),
+      pgPool.query(`SELECT * FROM tb_payment_methods ORDER BY "ID" ASC`),
+      pgPool.query(
+        `SELECT upm.*, pmt.code AS type_code, pmt.description AS type_description
+         FROM tbd_user_payment_methods upm
+         JOIN tbc_payment_methods_types pmt ON pmt."ID" = upm."payment_method_type_ID"
+         WHERE upm."user_ID" = $1 AND upm.status = 'ACTIVE'
+         ORDER BY upm."ID" DESC`,
+        [userId]
+      )
+    ]);
+    return res.json({
+      ok: true,
+      catalog_types: typesQ.rows,
+      available_methods: methodsQ.rows,
+      user_saved_methods: userMethodsQ.rows
+    });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// POST /api/hybrid/payment-methods
+router.post('/payment-methods', verifyToken, authorizeRoles('admin', 'comprador'), async (req, res) => {
   const client = await pgPool.connect();
   try {
+    const userId = Number(req.body.user_id || req.user.id || 1);
     const {
-      user_id,
-      product_id,
-      quantity = 1,
-      carrier = 'ESTAFETA_NEXTDAY',
-      currency = 'MXN'
+      type_code = 'CARD',
+      type_description = 'Tarjeta de Crédito / Débito',
+      provider = 'STRIPE',
+      label = 'Visa Débito Personal',
+      last_four = '4242',
+      is_default = true
     } = req.body || {};
 
+    await client.query('BEGIN');
+
+    // 1. Buscar o crear tipo en tbc_payment_methods_types
+    let typeQ = await client.query(
+      `SELECT * FROM tbc_payment_methods_types WHERE UPPER(code) = UPPER($1) LIMIT 1`,
+      [type_code]
+    );
+    if (typeQ.rows.length === 0) {
+      typeQ = await client.query(
+        `INSERT INTO tbc_payment_methods_types (code, description, status, creation_date, last_update)
+         VALUES ($1, $2, 'ACTIVE', NOW(), NOW())
+         RETURNING *`,
+        [String(type_code).toUpperCase(), type_description]
+      );
+    }
+    const pmType = typeQ.rows[0];
+
+    // 2. Buscar o crear método general en tb_payment_methods
+    let pmQ = await client.query(
+      `SELECT * FROM tb_payment_methods WHERE "payment_method_type_ID" = $1 AND UPPER(provider) = UPPER($2) LIMIT 1`,
+      [pmType.ID, provider]
+    );
+    if (pmQ.rows.length === 0) {
+      pmQ = await client.query(
+        `INSERT INTO tb_payment_methods ("payment_method_type_ID", name, provider, status, creation_date, last_update)
+         VALUES ($1, $2, $3, 'ACTIVE', NOW(), NOW())
+         RETURNING *`,
+        [pmType.ID, `${type_description} (${provider})`, provider]
+      );
+    }
+    const paymentMethod = pmQ.rows[0];
+
+    // 3. Registrar método de pago del usuario en tbd_user_payment_methods
+    if (is_default) {
+      await client.query(`UPDATE tbd_user_payment_methods SET is_default = false WHERE "user_ID" = $1`, [userId]);
+    }
+
+    const providerRef = `pm_${String(provider).toLowerCase()}_${Date.now()}`;
+    const upmQ = await client.query(
+      `INSERT INTO tbd_user_payment_methods
+       ("user_ID", "payment_method_type_ID", provider, provider_method_ref, label, last_four, is_default, status, creation_date, last_update)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'ACTIVE', NOW(), NOW())
+       RETURNING *`,
+      [userId, pmType.ID, provider, providerRef, label, String(last_four).slice(-4), Boolean(is_default)]
+    );
+
+    await client.query('COMMIT');
+
+    await registrarAuditoria({
+      operacion: 'CREATE',
+      usuario: req.user.email,
+      rol: req.user.role,
+      ip: req.ip,
+      entidad: 'tbd_user_payment_methods',
+      documentoId: String(upmQ.rows[0].ID),
+      descripcion: `Método de pago ${label} (****${String(last_four).slice(-4)}) registrado para usuario #${userId}`,
+      userId,
+      datosPosteriores: upmQ.rows[0]
+    });
+
+    return res.status(201).json({
+      ok: true,
+      message: 'Método de pago vinculado al usuario (tbc_payment_methods_types + tb_payment_methods + tbd_user_payment_methods)',
+      payment_method_type: pmType,
+      system_payment_method: paymentMethod,
+      user_payment_method: upmQ.rows[0]
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    return res.status(400).json({ ok: false, error: err.message });
+  } finally {
+    client.release();
+  }
+});
+
+// ============================================================================
+// 5. ÓRDENES DE COMPRA (tb_orders + tbd_order_items + descuento en tb_products)
+// ============================================================================
+
+// POST /api/hybrid/orders - Convierte carrito activo (tb_carts + tbd_cart_items) en Orden (tb_orders + tbd_order_items)
+router.post('/orders', verifyToken, authorizeRoles('admin', 'comprador'), async (req, res) => {
+  const client = await pgPool.connect();
+  try {
+    const { user_id, address_id, product_id, quantity = 1 } = req.body || {};
     const buyerId = Number(user_id || req.user.id || 1);
 
     await client.query('BEGIN');
 
-    // 1. Revisar si el usuario tiene carrito ACTIVE con ítems en tbd_cart_items
+    // Buscar carrito ACTIVE del usuario
     const cartQ = await client.query(
       `SELECT * FROM tb_carts WHERE "user_ID" = $1 AND status = 'ACTIVE' ORDER BY "ID" DESC LIMIT 1 FOR UPDATE`,
       [buyerId]
     );
 
-    let itemsToBuy = [];
+    let itemsToOrder = [];
     let activeCartId = null;
 
     if (cartQ.rows.length > 0) {
@@ -238,15 +454,15 @@ router.post('/checkout', verifyToken, authorizeRoles('admin', 'comprador'), asyn
          FOR UPDATE OF p`,
         [activeCartId]
       );
-      itemsToBuy = cartItemsQ.rows;
+      itemsToOrder = cartItemsQ.rows;
     }
 
-    // Fallback: si el carrito estaba vacío pero mandaron product_id directo, lo procesa igual
-    if (itemsToBuy.length === 0) {
+    // Fallback si mandan product_id directo
+    if (itemsToOrder.length === 0) {
       const prodId = Number(product_id);
       const qty = Number(quantity);
       if (!prodId || qty < 1) {
-        throw new Error('Tu carrito está vacío. Agrega productos primero en POST /api/hybrid/cart/items o envía product_id');
+        throw new Error('Tu carrito está vacío. Agrega productos primero en POST /api/hybrid/cart/items');
       }
       const prodQ = await client.query(
         `SELECT "ID" AS product_id, 1 AS provider_id, $2::int AS quantity, name, current_price, current_stock
@@ -254,44 +470,45 @@ router.post('/checkout', verifyToken, authorizeRoles('admin', 'comprador'), asyn
         [prodId, qty]
       );
       if (prodQ.rows.length === 0) throw new Error('Producto no encontrado');
-      itemsToBuy = prodQ.rows;
+      itemsToOrder = prodQ.rows;
     }
 
-    // Validar stock de cada línea del carrito y calcular subtotal
     let subtotal = 0;
-    for (const item of itemsToBuy) {
+    for (const item of itemsToOrder) {
       if (Number(item.current_stock) < Number(item.quantity)) {
         throw new Error(`Stock insuficiente para ${item.name} (disponible: ${item.current_stock})`);
       }
       subtotal += Number(item.current_price) * Number(item.quantity);
     }
 
-    // Buscar dirección válida en tb_user_addresses (preferentemente del comprador)
-    const addrQ = await client.query(
-      `SELECT "ID" FROM tb_user_addresses WHERE "user_ID" = $1
-       UNION ALL
-       SELECT "ID" FROM tb_user_addresses LIMIT 1`,
-      [buyerId]
-    );
-    const addressId = addrQ.rows[0]?.ID || 1;
+    // Resolver address_ID válida
+    let resolvedAddressId = Number(address_id || 0);
+    if (!resolvedAddressId) {
+      const addrQ = await client.query(
+        `SELECT "ID" FROM tb_user_addresses WHERE "user_ID" = $1
+         UNION ALL
+         SELECT "ID" FROM tb_user_addresses LIMIT 1`,
+        [buyerId]
+      );
+      resolvedAddressId = addrQ.rows[0]?.ID || 1;
+    }
 
     const shipping = 99.0;
     const total = Number((subtotal + shipping).toFixed(2));
-    const orderNumber = `ORD-HYB-${Date.now()}`;
-    const trackingCode = `TRK-${orderNumber}`;
+    const orderNumber = `ORD-${Date.now()}`;
 
-    // 2. Crear orden en tb_orders
+    // Crear orden en estado PENDING_PAYMENT
     const ordQ = await client.query(
       `INSERT INTO tb_orders ("buyer_ID", "address_ID", order_number, subtotal, shipping_total, total_amount, order_status, status, creation_date, last_update)
-       VALUES ($1, $2, $3, $4, $5, $6, 'CONFIRMED', 'ACTIVE', NOW(), NOW())
+       VALUES ($1, $2, $3, $4, $5, $6, 'PENDING_PAYMENT', 'ACTIVE', NOW(), NOW())
        RETURNING *`,
-      [buyerId, addressId, orderNumber, subtotal.toFixed(2), shipping, total]
+      [buyerId, resolvedAddressId, orderNumber, subtotal.toFixed(2), shipping, total]
     );
     const order = ordQ.rows[0];
 
-    // 3. Insertar cada línea en tbd_order_items y descontar inventario en tb_products
+    // Insertar tbd_order_items y descontar inventario
     const insertedItems = [];
-    for (const item of itemsToBuy) {
+    for (const item of itemsToOrder) {
       const lineSub = Number((Number(item.current_price) * Number(item.quantity)).toFixed(2));
       const oiQ = await client.query(
         `INSERT INTO tbd_order_items ("seller_order_ID", "product_ID", "provider_ID", product_name, quantity, unit_price, subtotal, creation_date)
@@ -307,25 +524,7 @@ router.post('/checkout', verifyToken, authorizeRoles('admin', 'comprador'), asyn
       );
     }
 
-    // 4. Registrar pago en tb_payments
-    const pmQ = await client.query(`SELECT "ID" FROM tb_payment_methods ORDER BY "ID" ASC LIMIT 1`);
-    const paymentMethodId = pmQ.rows[0]?.ID || 1;
-    const payQ = await client.query(
-      `INSERT INTO tb_payments ("order_ID", "payment_method_ID", amount, currency, payment_status, payment_date, status, creation_date, last_update)
-       VALUES ($1, $2, $3, $4, 'COMPLETED', NOW(), 'ACTIVE', NOW(), NOW())
-       RETURNING *`,
-      [order.ID, paymentMethodId, total, currency]
-    );
-
-    // 5. Registrar envío relacional en tb_shipments
-    const shipQ = await client.query(
-      `INSERT INTO tb_shipments ("order_ID", carrier, tracking_number, shipment_status, status, creation_date, last_update)
-       VALUES ($1, $2, $3, 'PENDING', 'ACTIVE', NOW(), NOW())
-       RETURNING *`,
-      [order.ID, String(carrier), trackingCode]
-    );
-
-    // 6. Vaciar tbd_cart_items y marcar carrito como CONVERTED en tb_carts
+    // Cerrar carrito como CONVERTED
     if (activeCartId) {
       await client.query(`DELETE FROM tbd_cart_items WHERE "cart_ID" = $1`, [activeCartId]);
       await client.query(`UPDATE tb_carts SET status = 'CONVERTED', last_update = NOW() WHERE "ID" = $1`, [activeCartId]);
@@ -333,16 +532,199 @@ router.post('/checkout', verifyToken, authorizeRoles('admin', 'comprador'), asyn
 
     await client.query('COMMIT');
 
-    // 7. Insertar guía de rastreo en MongoDB (col_shipment_tracking)
+    await registrarAuditoria({
+      operacion: 'CREATE',
+      usuario: req.user.email,
+      rol: req.user.role,
+      ip: req.ip,
+      entidad: 'tb_orders + tbd_order_items',
+      documentoId: String(order.ID),
+      descripcion: `Orden ${orderNumber} creada desde carrito #${activeCartId || 'DIRECT'} en estado PENDING_PAYMENT`,
+      userId: buyerId,
+      datosPosteriores: { order, items: insertedItems }
+    });
+
+    return res.status(201).json({
+      ok: true,
+      message: 'Orden generada desde carrito (tb_orders + tbd_order_items). Siguiente paso: ejecutar POST /api/hybrid/payments',
+      converted_cart_id: activeCartId,
+      order,
+      order_items: insertedItems
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    return res.status(400).json({ ok: false, error: err.message });
+  } finally {
+    client.release();
+  }
+});
+
+// GET /api/hybrid/orders/:id
+router.get('/orders/:id', verifyToken, async (req, res) => {
+  try {
+    const orderId = Number(req.params.id);
+    const [ordQ, itemsQ, payQ, shipQ] = await Promise.all([
+      pgPool.query(`SELECT * FROM tb_orders WHERE "ID" = $1`, [orderId]),
+      pgPool.query(`SELECT * FROM tbd_order_items WHERE "seller_order_ID" = $1`, [orderId]),
+      pgPool.query(`SELECT * FROM tb_payments WHERE "order_ID" = $1`, [orderId]),
+      pgPool.query(`SELECT * FROM tb_shipments WHERE "order_ID" = $1`, [orderId])
+    ]);
+
+    if (ordQ.rows.length === 0) {
+      return res.status(404).json({ ok: false, error: `Orden #${orderId} no encontrada` });
+    }
+
+    let transactions = [];
+    if (payQ.rows.length > 0) {
+      const txQ = await pgPool.query(
+        `SELECT * FROM tb_payment_transaction WHERE "payment_ID" = $1 ORDER BY "ID" DESC`,
+        [payQ.rows[0].ID]
+      );
+      transactions = txQ.rows;
+    }
+
+    return res.json({
+      ok: true,
+      order: ordQ.rows[0],
+      items: itemsQ.rows,
+      payments: payQ.rows,
+      payment_transactions: transactions,
+      shipments: shipQ.rows
+    });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// ============================================================================
+// 6. INTENTO Y PROCESAMIENTO DE PAGO + ENVÍO HÍBRIDO
+// (tb_payments + tb_payment_transaction + tb_shipments + MongoDB col_shipment_tracking)
+// ============================================================================
+
+// POST /api/hybrid/payments
+router.post('/payments', verifyToken, authorizeRoles('admin', 'comprador'), async (req, res) => {
+  const client = await pgPool.connect();
+  try {
+    const {
+      order_id,
+      user_payment_method_id,
+      simulate_result = 'APPROVED', // APPROVED | DECLINED
+      carrier = 'ESTAFETA_NEXTDAY',
+      currency = 'MXN'
+    } = req.body || {};
+
+    const ordId = Number(order_id);
+    if (!ordId) {
+      return res.status(400).json({ ok: false, error: 'order_id es obligatorio' });
+    }
+
+    await client.query('BEGIN');
+
+    const ordQ = await client.query(`SELECT * FROM tb_orders WHERE "ID" = $1 FOR UPDATE`, [ordId]);
+    if (ordQ.rows.length === 0) {
+      throw new Error(`Orden #${ordId} no encontrada`);
+    }
+    const order = ordQ.rows[0];
+    if (order.order_status === 'CONFIRMED') {
+      throw new Error(`La orden #${ordId} ya fue pagada y confirmada anteriormente`);
+    }
+
+    // Buscar método de pago del usuario o del sistema
+    let pmId = 1;
+    let gatewayProvider = 'STRIPE';
+    if (user_payment_method_id) {
+      const upmQ = await client.query(
+        `SELECT upm.*, pm."ID" AS sys_pm_id
+         FROM tbd_user_payment_methods upm
+         LEFT JOIN tb_payment_methods pm ON pm."payment_method_type_ID" = upm."payment_method_type_ID"
+         WHERE upm."ID" = $1 LIMIT 1`,
+        [Number(user_payment_method_id)]
+      );
+      if (upmQ.rows.length > 0) {
+        pmId = upmQ.rows[0].sys_pm_id || 1;
+        gatewayProvider = upmQ.rows[0].provider;
+      }
+    } else {
+      const sysPmQ = await client.query(`SELECT "ID", provider FROM tb_payment_methods ORDER BY "ID" ASC LIMIT 1`);
+      if (sysPmQ.rows.length > 0) {
+        pmId = sysPmQ.rows[0].ID;
+        gatewayProvider = sysPmQ.rows[0].provider || 'STRIPE';
+      }
+    }
+
+    const isApproved = String(simulate_result).toUpperCase() === 'APPROVED';
+    const paymentStatus = isApproved ? 'COMPLETED' : 'FAILED';
+    const gatewayStatus = isApproved ? 'AUTHORIZED' : 'DECLINED';
+    const gatewayTxId = `TX-${gatewayProvider}-${Date.now()}`;
+
+    // 1. Insertar registro en tb_payments
+    const payQ = await client.query(
+      `INSERT INTO tb_payments ("order_ID", "payment_method_ID", amount, currency, payment_status, payment_date, status, creation_date, last_update)
+       VALUES ($1, $2, $3, $4, $5, NOW(), 'ACTIVE', NOW(), NOW())
+       RETURNING *`,
+      [order.ID, pmId, order.total_amount, currency, paymentStatus]
+    );
+    const payment = payQ.rows[0];
+
+    // 2. Insertar intento/transacción en tb_payment_transaction
+    const txQ = await client.query(
+      `INSERT INTO tb_payment_transaction ("payment_ID", gateway_transaction_id, gateway_status, gateway_response, amount, creation_date)
+       VALUES ($1, $2, $3, $4::jsonb, $5, NOW())
+       RETURNING *`,
+      [
+        payment.ID,
+        gatewayTxId,
+        gatewayStatus,
+        JSON.stringify({
+          provider: gatewayProvider,
+          auth_code: isApproved ? `AUTH-${Math.floor(100000 + Math.random() * 900000)}` : null,
+          message: isApproved ? 'Cargo aprobado exitosamente' : 'Fondos insuficientes / Tarjeta declinada'
+        }),
+        order.total_amount
+      ]
+    );
+    const transaction = txQ.rows[0];
+
+    // Si fue DECLINED, guardamos el intento fallido y dejamos la orden en PENDING_PAYMENT
+    if (!isApproved) {
+      await client.query('COMMIT');
+      return res.status(402).json({
+        ok: false,
+        message: 'Intento de pago declinado. El intento quedó registrado en tb_payments y tb_payment_transaction',
+        order_status: order.order_status,
+        payment,
+        payment_transaction: transaction
+      });
+    }
+
+    // 3. Si fue APPROVED: Confirmar orden y generar envío SQL
+    const updOrdQ = await client.query(
+      `UPDATE tb_orders SET order_status = 'CONFIRMED', last_update = NOW() WHERE "ID" = $1 RETURNING *`,
+      [order.ID]
+    );
+    const confirmedOrder = updOrdQ.rows[0];
+
+    const trackingCode = `TRK-${order.order_number}`;
+    const shipQ = await client.query(
+      `INSERT INTO tb_shipments ("order_ID", carrier, tracking_number, shipment_status, status, creation_date, last_update)
+       VALUES ($1, $2, $3, 'PENDING', 'ACTIVE', NOW(), NOW())
+       RETURNING *`,
+      [order.ID, String(carrier), trackingCode]
+    );
+    const shipment = shipQ.rows[0];
+
+    await client.query('COMMIT');
+
+    // 4. Sincronizar guía logística en MongoDB (col_shipment_tracking)
     const db = getMongoDb();
     const trackingDoc = {
       tracking_code: trackingCode,
       pg_order_id: new Int32(Number(order.ID)),
-      pg_user_id: new Int32(buyerId),
+      pg_user_id: new Int32(Number(order.buyer_ID)),
       status: 'PENDING',
       carrier: String(carrier),
       updated_at: new Date(),
-      audit_marker: 'HYBRID_CHECKOUT_CART_U3'
+      audit_marker: 'HYBRID_PAYMENT_SHIPMENT_U3'
     };
     const mongoIns = await db.collection('col_shipment_tracking').insertOne(trackingDoc);
 
@@ -351,22 +733,21 @@ router.post('/checkout', verifyToken, authorizeRoles('admin', 'comprador'), asyn
       usuario: req.user.email,
       rol: req.user.role,
       ip: req.ip,
-      entidad: 'HYBRID_CHECKOUT',
-      documentoId: `${orderNumber} / ${mongoIns.insertedId}`,
-      descripcion: `Checkout completo desde carrito #${activeCartId || 'DIRECT'}: Orden PG #${order.ID} (${insertedItems.length} ítems) + Pago + Guía Mongo ${trackingCode}`,
-      userId: buyerId,
-      datosPosteriores: { order, items_count: insertedItems.length, tracking: trackingDoc }
+      entidad: 'tb_payments + tb_payment_transaction + tb_shipments',
+      documentoId: `${gatewayTxId} / ${trackingCode}`,
+      descripcion: `Pago aprobado para Orden #${order.ID}, transacción ${gatewayTxId} y guía ${trackingCode}`,
+      userId: Number(order.buyer_ID),
+      datosPosteriores: { payment, transaction, shipment, tracking: trackingDoc }
     });
 
     return res.status(201).json({
       ok: true,
-      message: 'Flujo completo de compra ejecutado: Carrito -> Orden -> Items -> Pago -> Envío SQL + Tracking MongoDB',
-      converted_cart_id: activeCartId,
+      message: 'Pago autorizado, orden confirmada y envío generado en PostgreSQL + MongoDB',
       postgresql: {
-        order,
-        order_items: insertedItems,
-        payment: payQ.rows[0],
-        shipment: shipQ.rows[0]
+        order: confirmedOrder,
+        payment,
+        payment_transaction: transaction,
+        shipment
       },
       mongodb_tracking: { _id: mongoIns.insertedId, ...trackingDoc }
     });
@@ -378,7 +759,156 @@ router.post('/checkout', verifyToken, authorizeRoles('admin', 'comprador'), asyn
   }
 });
 
-// POST /api/hybrid/simulate-traffic - Simulación masiva de carga híbrida (Rúbrica Unit 3)
+// ============================================================================
+// 7. POST-VENTA: CANCELACIÓN Y DEVOLUCIÓN CON REEMBOLSO
+// (tb_order_cancellations, tbd_cancellation_items, tb_returns, tbd_return_items, tb_refunds)
+// ============================================================================
+
+// POST /api/hybrid/orders/:id/cancel
+router.post('/orders/:id/cancel', verifyToken, authorizeRoles('admin', 'comprador', 'soporte'), async (req, res) => {
+  const client = await pgPool.connect();
+  try {
+    const orderId = Number(req.params.id);
+    const reason = req.body?.reason || 'Cancelación solicitada por el cliente';
+
+    await client.query('BEGIN');
+
+    const ordQ = await client.query(`SELECT * FROM tb_orders WHERE "ID" = $1 FOR UPDATE`, [orderId]);
+    if (ordQ.rows.length === 0) throw new Error(`Orden #${orderId} no encontrada`);
+    const order = ordQ.rows[0];
+    if (order.order_status === 'CANCELLED') throw new Error('La orden ya está cancelada');
+
+    const itemsQ = await client.query(`SELECT * FROM tbd_order_items WHERE "seller_order_ID" = $1`, [orderId]);
+
+    const cancelQ = await client.query(
+      `INSERT INTO tb_order_cancellations ("order_ID", "user_ID", reason, cancellation_status, status, creation_date, last_update)
+       VALUES ($1, $2, $3, 'APPROVED', 'ACTIVE', NOW(), NOW())
+       RETURNING *`,
+      [orderId, order.buyer_ID, reason]
+    );
+    const cancellation = cancelQ.rows[0];
+
+    for (const item of itemsQ.rows) {
+      await client.query(
+        `INSERT INTO tbd_cancellation_items ("cancellation_ID", "order_item_ID", quantity, creation_date)
+         VALUES ($1, $2, $3, NOW())`,
+        [cancellation.ID, item.ID, item.quantity]
+      );
+      await client.query(
+        `UPDATE tb_products SET current_stock = current_stock + $1, last_update = NOW() WHERE "ID" = $2`,
+        [item.quantity, item.product_ID]
+      );
+    }
+
+    await client.query(`UPDATE tb_orders SET order_status = 'CANCELLED', last_update = NOW() WHERE "ID" = $1`, [orderId]);
+
+    // Si ya tenía pago COMPLETED, generar reembolso automático en tb_refunds
+    let refund = null;
+    const payQ = await client.query(
+      `SELECT * FROM tb_payments WHERE "order_ID" = $1 AND payment_status = 'COMPLETED' ORDER BY "ID" DESC LIMIT 1`,
+      [orderId]
+    );
+    if (payQ.rows.length > 0) {
+      const refQ = await client.query(
+        `INSERT INTO tb_refunds ("payment_ID", "cancellation_ID", amount, refund_status, refund_reference, refund_date, status, creation_date, last_update)
+         VALUES ($1, $2, $3, 'PROCESSED', $4, NOW(), 'ACTIVE', NOW(), NOW())
+         RETURNING *`,
+        [payQ.rows[0].ID, cancellation.ID, payQ.rows[0].amount, `REF-CAN-${Date.now()}`]
+      );
+      refund = refQ.rows[0];
+    }
+
+    await client.query('COMMIT');
+
+    return res.status(201).json({
+      ok: true,
+      message: 'Orden cancelada, inventario restaurado y reembolso procesado en PostgreSQL',
+      cancellation,
+      refund
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    return res.status(400).json({ ok: false, error: err.message });
+  } finally {
+    client.release();
+  }
+});
+
+// POST /api/hybrid/orders/:id/return
+router.post('/orders/:id/return', verifyToken, authorizeRoles('admin', 'comprador', 'soporte'), async (req, res) => {
+  const client = await pgPool.connect();
+  try {
+    const orderId = Number(req.params.id);
+    const reason = req.body?.reason || 'Producto devuelto por garantía / inconformidad';
+    const conditionNotes = req.body?.condition_notes || 'Empaque original completo';
+
+    await client.query('BEGIN');
+
+    const ordQ = await client.query(`SELECT * FROM tb_orders WHERE "ID" = $1 FOR UPDATE`, [orderId]);
+    if (ordQ.rows.length === 0) throw new Error(`Orden #${orderId} no encontrada`);
+    const order = ordQ.rows[0];
+
+    const itemsQ = await client.query(`SELECT * FROM tbd_order_items WHERE "seller_order_ID" = $1`, [orderId]);
+    if (itemsQ.rows.length === 0) throw new Error('La orden no tiene ítems registrados');
+
+    const retQ = await client.query(
+      `INSERT INTO tb_returns ("order_ID", "user_ID", reason, return_status, status, creation_date, last_update)
+       VALUES ($1, $2, $3, 'APPROVED', 'ACTIVE', NOW(), NOW())
+       RETURNING *`,
+      [orderId, order.buyer_ID, reason]
+    );
+    const returnRec = retQ.rows[0];
+
+    for (const item of itemsQ.rows) {
+      await client.query(
+        `INSERT INTO tbd_return_items ("return_ID", "order_item_ID", quantity, condition_notes, creation_date)
+         VALUES ($1, $2, $3, $4, NOW())`,
+        [returnRec.ID, item.ID, item.quantity, conditionNotes]
+      );
+      await client.query(
+        `UPDATE tb_products SET current_stock = current_stock + $1, last_update = NOW() WHERE "ID" = $2`,
+        [item.quantity, item.product_ID]
+      );
+    }
+
+    await client.query(`UPDATE tb_orders SET order_status = 'RETURNED', last_update = NOW() WHERE "ID" = $1`, [orderId]);
+
+    let refund = null;
+    const payQ = await client.query(
+      `SELECT * FROM tb_payments WHERE "order_ID" = $1 AND payment_status = 'COMPLETED' ORDER BY "ID" DESC LIMIT 1`,
+      [orderId]
+    );
+    if (payQ.rows.length > 0) {
+      const refQ = await client.query(
+        `INSERT INTO tb_refunds ("payment_ID", "return_ID", amount, refund_status, refund_reference, refund_date, status, creation_date, last_update)
+         VALUES ($1, $2, $3, 'PROCESSED', $4, NOW(), 'ACTIVE', NOW(), NOW())
+         RETURNING *`,
+        [payQ.rows[0].ID, returnRec.ID, payQ.rows[0].amount, `REF-RET-${Date.now()}`]
+      );
+      refund = refQ.rows[0];
+    }
+
+    await client.query('COMMIT');
+
+    return res.status(201).json({
+      ok: true,
+      message: 'Devolución registrada (tb_returns + tbd_return_items) y reembolso emitido (tb_refunds)',
+      return_record: returnRec,
+      refund
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    return res.status(400).json({ ok: false, error: err.message });
+  } finally {
+    client.release();
+  }
+});
+
+// ============================================================================
+// 8. SIMULACIÓN MASIVA DE CARGA HÍBRIDA
+// ============================================================================
+
+// POST /api/hybrid/simulate-traffic
 router.post('/simulate-traffic', verifyToken, authorizeRoles('admin'), async (req, res) => {
   try {
     const batchSize = Math.min(Math.max(Number(req.body?.count || 50), 1), 500);
